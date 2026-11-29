@@ -8,32 +8,32 @@ namespace YOBA {
 	void MonochromeBufferedRenderer::flush() {
 		getTarget()->flush(
 			Rectangle(getTarget()->getSize()),
-			{ getPixelBuffer(), getPixelBufferLength() }
+			{ getFrameBuffer(), getFrameBufferLength() }
 		);
 	}
 
 	void MonochromeBufferedRenderer::clearNative(const Color* color) {
-		memset(getPixelBuffer(), reinterpret_cast<const MonochromeColor*>(color)->getValue() ? 0xFF : 0x00, getPixelBufferLength());
+		memset(getFrameBuffer(), reinterpret_cast<const MonochromeColor*>(color)->getValue() ? 0xFF : 0x00, getFrameBufferLength());
 	}
 
 	void MonochromeBufferedRenderer::setPixelNative(const Point& point, const Color* color) {
 		switch (getTarget()->getPixelOrder()) {
 			case PixelOrder::XNormalYNormal: {
 				if (reinterpret_cast<const MonochromeColor*>(color)->getValue()) {
-					getPixelBuffer()[point.getX() + (point.getY() / 8) * getTarget()->getSize().getWidth()] |= (1 << (point.getY() & 7));
+					getFrameBuffer()[point.getX() + (point.getY() / 8) * getTarget()->getSize().getWidth()] |= (1 << (point.getY() & 7));
 				}
 				else {
-					getPixelBuffer()[point.getX() + (point.getY() / 8) * getTarget()->getSize().getWidth()] &= ~(1 << (point.getY() & 7));
+					getFrameBuffer()[point.getX() + (point.getY() / 8) * getTarget()->getSize().getWidth()] &= ~(1 << (point.getY() & 7));
 				}
 
 				break;
 			}
 			case PixelOrder::XNormalYReversed: {
 				if (reinterpret_cast<const MonochromeColor*>(color)->getValue()) {
-					getPixelBuffer()[point.getX() + (point.getY() / 8) * getTarget()->getSize().getWidth()] |= (1 << (7 - (point.getY() % 8)));
+					getFrameBuffer()[point.getX() + (point.getY() / 8) * getTarget()->getSize().getWidth()] |= (1 << (7 - (point.getY() % 8)));
 				}
 				else {
-					getPixelBuffer()[point.getX() + (point.getY() / 8) * getTarget()->getSize().getWidth()] &= ~(1 << (7 - (point.getY() % 8)));
+					getFrameBuffer()[point.getX() + (point.getY() / 8) * getTarget()->getSize().getWidth()] &= ~(1 << (7 - (point.getY() % 8)));
 				}
 
 				break;

@@ -7,7 +7,7 @@ namespace YOBA {
 	void ARGBBufferedRenderer::flush() {
 		_target->flush(
 			Rectangle(getTarget()->getSize()),
-			{ _pixelBuffer, _pixelBufferLength }
+			{ _frameBuffer, _frameBufferLength }
 		);
 	}
 
@@ -19,25 +19,25 @@ namespace YOBA {
 		const auto color8 = reinterpret_cast<const ARGBColor*>(color);
 
 		// 1st pixel
-		_pixelBuffer[0] = color8->getR();
-		_pixelBuffer[1] = color8->getG();
-		_pixelBuffer[2] = color8->getB();
+		_frameBuffer[0] = color8->getR();
+		_frameBuffer[1] = color8->getG();
+		_frameBuffer[2] = color8->getB();
 
 		// Copying 1st pixel up to end of pixel buffer
 		size_t copiedBytes = 3;
 
-		while (copiedBytes * 2 <= _pixelBufferLength) {
-			std::memcpy(_pixelBuffer + copiedBytes, _pixelBuffer, copiedBytes);
+		while (copiedBytes * 2 <= _frameBufferLength) {
+			std::memcpy(_frameBuffer + copiedBytes, _frameBuffer, copiedBytes);
 			copiedBytes *= 2;
 		}
 
 		// Copying remaining part
-		if (copiedBytes < _pixelBufferLength)
-			std::memcpy(_pixelBuffer + copiedBytes, _pixelBuffer, _pixelBufferLength - copiedBytes);
+		if (copiedBytes < _frameBufferLength)
+			std::memcpy(_frameBuffer + copiedBytes, _frameBuffer, _frameBufferLength - copiedBytes);
 	}
 
 	void ARGBBufferedRenderer::setPixelNative(const Point& point, const Color* color) {
-		const auto pixelBufferPtr = _pixelBuffer + getPixelIndex(point) * 3;
+		const auto pixelBufferPtr = _frameBuffer + getPixelIndex(point) * 3;
 		const auto argbColor = reinterpret_cast<const ARGBColor*>(color);
 
 		if (argbColor->getA() == 0xFF) {
@@ -61,7 +61,7 @@ namespace YOBA {
 
 	void ARGBBufferedRenderer::strokeHorizontalLineNative(const Point& point, const uint16_t length, const Color* color) {
 		const auto argbColor = reinterpret_cast<const ARGBColor*>(color);
-		auto pixelBufferPtr = _pixelBuffer + getPixelIndex(point.getX(), point.getY()) * 3;
+		auto pixelBufferPtr = _frameBuffer + getPixelIndex(point.getX(), point.getY()) * 3;
 
 		if (argbColor->getA() == 0xFF) {
 			// 1st pixel
@@ -102,7 +102,7 @@ namespace YOBA {
 	}
 
 	void ARGBBufferedRenderer::strokeVerticalLineNative(const Point& point, const uint16_t length, const Color* color) {
-		auto pixelBufferPtr = _pixelBuffer + getPixelIndex(point) * 3;
+		auto pixelBufferPtr = _frameBuffer + getPixelIndex(point) * 3;
 		const uint16_t scanlineLength = (_target->getSize().getWidth() - 1) * 3;
 		const auto argbColor = reinterpret_cast<const ARGBColor*>(color);
 
@@ -134,7 +134,7 @@ namespace YOBA {
 	}
 
 	void ARGBBufferedRenderer::fillRectangleNative(const Rectangle& bounds, const Color* color) {
-		auto pixelBufferPtr = _pixelBuffer + getPixelIndex(bounds.getX(), bounds.getY()) * 3;
+		auto pixelBufferPtr = _frameBuffer + getPixelIndex(bounds.getX(), bounds.getY()) * 3;
 		const auto argbColor = reinterpret_cast<const ARGBColor*>(color);
 
 		if (argbColor->getA() == 0xFF) {
@@ -207,7 +207,7 @@ namespace YOBA {
 		const auto clipX2 = clip.getX2();
 		const auto clipY2 = clip.getY2();
 
-		auto pixelBufferPtr = _pixelBuffer + getPixelIndex(x, y) * 3;
+		auto pixelBufferPtr = _frameBuffer + getPixelIndex(x, y) * 3;
 		const auto pixelBufferScanlineLength = (getTarget()->getSize().getWidth() - image->getSize().getWidth()) * 3;
 
 		auto bitmapPtr = embeddedImage->getBitmap();

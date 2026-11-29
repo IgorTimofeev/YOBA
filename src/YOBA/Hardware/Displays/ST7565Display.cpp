@@ -14,8 +14,8 @@ namespace YOBA {
 
 			Size(128, 64),
 			Rotation::none,
-			PixelOrder::XNormalYReversed,
-			ColorModel::monochrome
+			ColorModel::monochrome,
+			PixelOrder::XNormalYReversed
 		);
 
 		// Reset pin

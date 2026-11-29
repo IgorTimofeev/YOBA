@@ -10,7 +10,7 @@ namespace YOBA {
 
 	void RGB565BufferedRenderer::flush() {
 		const auto& size = _target->getSize();
-		auto transactionBufferPtr = _pixelBuffer;
+		auto transactionBufferPtr = _frameBuffer;
 		const size_t transactionBufferLength = size.getWidth() * _flushingChunkHeight * 2;
 
 		for (uint16_t y = 0; y < size.getHeight(); y += _flushingChunkHeight) {
@@ -21,31 +21,33 @@ namespace YOBA {
 
 			transactionBufferPtr += transactionBufferLength;
 		}
+
+		swapFrameBuffers();
 	}
 
 	void RGB565BufferedRenderer::clearNative(const Color* color) {
 		std::fill_n(
-			reinterpret_cast<uint16_t*>(_pixelBuffer),
-			getPixelBufferLength() / 2,
+			reinterpret_cast<uint16_t*>(_frameBuffer),
+			getFrameBufferLength() / 2,
 			static_cast<const RGB565Color*>(color)->getValue()
 		);
 	}
 
 	void RGB565BufferedRenderer::setPixelNative(const Point& point, const Color* color) {
-		*(reinterpret_cast<uint16_t*>(_pixelBuffer) + getPixelIndex(point))
+		*(reinterpret_cast<uint16_t*>(_frameBuffer) + getPixelIndex(point))
 			= static_cast<const RGB565Color*>(color)->getValue();
 	}
 
 	void RGB565BufferedRenderer::strokeHorizontalLineNative(const Point& point, const uint16_t length, const Color* color) {
 		std::fill_n(
-			reinterpret_cast<uint16_t*>(_pixelBuffer) + getPixelIndex(point),
+			reinterpret_cast<uint16_t*>(_frameBuffer) + getPixelIndex(point),
 			length,
 			static_cast<const RGB565Color*>(color)->getValue()
 		);
 	}
 
 	void RGB565BufferedRenderer::strokeVerticalLineNative(const Point& point, const uint16_t length, const Color* color) {
-		auto pixelBufferPtr = reinterpret_cast<uint16_t*>(_pixelBuffer) + getPixelIndex(point);
+		auto pixelBufferPtr = reinterpret_cast<uint16_t*>(_frameBuffer) + getPixelIndex(point);
 		const uint16_t scanlineLength = _target->getSize().getWidth();
 		const auto value = static_cast<const RGB565Color*>(color)->getValue();
 
@@ -56,7 +58,7 @@ namespace YOBA {
 	}
 
 	void RGB565BufferedRenderer::fillRectangleNative(const Rectangle& bounds, const Color* color) {
-		auto pixelBufferPtr = reinterpret_cast<uint16_t*>(_pixelBuffer) + getPixelIndex(bounds.getX(), bounds.getY());
+		auto pixelBufferPtr = reinterpret_cast<uint16_t*>(_frameBuffer) + getPixelIndex(bounds.getX(), bounds.getY());
 		const uint16_t scanlineLength = _target->getSize().getWidth();
 		const auto value = static_cast<const RGB565Color*>(color)->getValue();
 
@@ -72,7 +74,7 @@ namespace YOBA {
 		if (embeddedImage->getColorModel() != ColorModel::RGB565)
 			return;
 
-		auto pixelBufferPtr = reinterpret_cast<uint16_t*>(_pixelBuffer) + getPixelIndex(bounds.getPosition());
+		auto pixelBufferPtr = reinterpret_cast<uint16_t*>(_frameBuffer) + getPixelIndex(bounds.getPosition());
 		const size_t pixelBufferScanlineLength = _target->getSize().getWidth() - image->getSize().getWidth();
 
 		// With alpha

@@ -20,8 +20,8 @@ namespace YOBA {
 
 			size,
 			rotation,
-			PixelOrder::XNormalYNormal,
-			colorModel
+			colorModel,
+			PixelOrder::XNormalYNormal
 		);
 
 		// GPIO reset

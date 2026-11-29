@@ -20,8 +20,8 @@ namespace YOBA {
 
 			size,
 			rotation,
-			PixelOrder::YNormalXNormal,
-			colorModel
+			colorModel,
+			PixelOrder::YNormalXNormal
 		);
 
 		// Reset pin

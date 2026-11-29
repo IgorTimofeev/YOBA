@@ -41,8 +41,8 @@ namespace YOBA {
 			void setup(
 				const Size& defaultSize,
 				Rotation rotation,
-				PixelOrder pixelOrder,
-				ColorModel colorModel
+				ColorModel colorModel,
+				PixelOrder pixelOrder
 			);
 
 			virtual void flush(const Rectangle& bounds, const std::span<uint8_t> pixelBuffer) = 0;
@@ -71,8 +71,8 @@ namespace YOBA {
 			Size _defaultSize {};
 			Size _size {};
 			Rotation _rotation = Rotation::none;
-			PixelOrder _pixelOrder = PixelOrder::XNormalYNormal;
 			ColorModel _colorModel = ColorModel::RGB565;
+			PixelOrder _pixelOrder = PixelOrder::XNormalYNormal;
 			Renderer* _renderer = nullptr;
 
 			void updateSizeFromRotation();

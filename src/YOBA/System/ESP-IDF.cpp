@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <cstring>
 #include <limits>
+#include <assert.h>
 
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
@@ -30,11 +31,8 @@ namespace YOBA {
 
 	void Memory::reallocate(
 		uint8_t*& buffer,
-		const size_t length
-
-		#ifdef YOBA_SYSTEM_PSRAM
-			, const bool usePSRAM
-		#endif
+		const size_t length,
+		const bool usePSRAM
 	) {
 		if (buffer)
 			heap_caps_free(buffer);
@@ -49,6 +47,10 @@ namespace YOBA {
 
 		#else
 			buffer = static_cast<uint8_t*>(heap_caps_malloc(length, MALLOC_CAP_DMA | MALLOC_CAP_CACHE_ALIGNED));
+
+			if (usePSRAM)
+				ESP_LOGW("YOBA", "Attempted to allocate memory in PSRAM, but seems like MCU doesn't have one");
+
 		#endif
 
 		assert(buffer != nullptr && "Failed to allocate memory");
@@ -119,7 +121,7 @@ namespace YOBA {
 		interfaceConfig.clock_speed_hz = static_cast<int>(_frequencyHz);
 		interfaceConfig.spics_io_num = static_cast<int>(_SSPin);
 		interfaceConfig.flags = SPI_DEVICE_NO_DUMMY;
-		interfaceConfig.queue_size = 1;
+		interfaceConfig.queue_size = _maxAsyncTransactionCount;
 
 		ESP_ERROR_CHECK(spi_bus_add_device(static_cast<spi_host_device_t>(busNumber), &interfaceConfig, &_deviceHandle));
 	}
@@ -136,8 +138,8 @@ namespace YOBA {
 
 	bool SPIDevice::write(const std::span<const uint8_t> data) {
 		spi_transaction_t transaction {};
-		transaction.user = this;
 		transaction.length = data.size() * 8;
+		transaction.user = this;
 
 		if (data.size() > 4) {
 			transaction.tx_buffer = data.data();
@@ -150,6 +152,57 @@ namespace YOBA {
 
 			return ESP_ERROR_CHECK_WITHOUT_ABORT(spi_device_polling_transmit(_deviceHandle, &transaction)) == ESP_OK;
 		}
+	}
+
+	bool SPIDevice::waitOneAsync() {
+		if (_asyncTransactionCount == 0)
+			return true;
+
+		// Waiting for next async transaction to complete
+		spi_transaction_t* t;
+
+		if (ESP_ERROR_CHECK_WITHOUT_ABORT(spi_device_get_trans_result(_deviceHandle, &t, portMAX_DELAY)) != ESP_OK)
+			return false;
+
+		// Ready for more
+		_asyncTransactionCount--;
+
+		return true;
+	}
+
+	bool SPIDevice::waitAllAsync() {
+		while (_asyncTransactionCount > 0)
+			if (!waitOneAsync())
+				return false;
+
+		return true;
+	}
+
+	bool SPIDevice::writeAsync(const uint8_t data) {
+		if (!waitOneAsync())
+			return false;
+
+		return write(data);
+	}
+
+	bool SPIDevice::writeAsync(const std::span<const uint8_t> data) {
+		if (!waitOneAsync())
+			return false;
+
+		const auto transaction = &asyncTransactions[_asyncTransactionHead];
+		std::memset(transaction, 0, sizeof(spi_transaction_t));
+
+		transaction->tx_buffer = data.data();
+		transaction->length = data.size() * 8;
+		transaction->user = this;
+
+		if (ESP_ERROR_CHECK_WITHOUT_ABORT(spi_device_queue_trans(_deviceHandle, transaction, portMAX_DELAY)) != ESP_OK)
+			return false;
+
+		_asyncTransactionHead = (_asyncTransactionHead + 1) % _maxAsyncTransactionCount;
+		_asyncTransactionCount++;
+
+		return true;
 	}
 
 	// -------------------------------- I2C --------------------------------

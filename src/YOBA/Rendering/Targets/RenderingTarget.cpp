@@ -6,14 +6,14 @@ namespace YOBA {
 	void RenderingTarget::setup(
 		const Size& defaultSize,
 		const Rotation rotation,
-		const PixelOrder pixelOrder,
-		const ColorModel colorModel
+		const ColorModel colorModel,
+		const PixelOrder pixelOrder
 	) {
 		_defaultSize = defaultSize;
 		_size = defaultSize;
 		_rotation = rotation;
-		_pixelOrder = pixelOrder;
 		_colorModel = colorModel;
+		_pixelOrder = pixelOrder;
 
 		updateSizeFromRotation();
 	}

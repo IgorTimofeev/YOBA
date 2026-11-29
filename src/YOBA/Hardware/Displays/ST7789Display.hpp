@@ -22,8 +22,8 @@ namespace YOBA {
 
 			void flush(const Rectangle& bounds, const std::span<uint8_t> pixelBuffer) override;
 
-			void turnOn();
-			void turnOff();
+			void turnOn() const;
+			void turnOff() const;
 
 		protected:
 			void onRotationChanged() override;

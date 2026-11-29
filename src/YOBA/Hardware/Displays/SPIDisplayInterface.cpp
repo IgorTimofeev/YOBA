@@ -48,17 +48,19 @@ namespace YOBA {
 	}
 
 	bool SPIDisplayInterface::write(const uint8_t data) {
-		return _SPIDevice.write(data);
+		return _SPIDevice.writeAsync(data);
 	}
 
 	bool SPIDisplayInterface::write(const std::span<const uint8_t> data) {
-		return _SPIDevice.write(data);
+		return _SPIDevice.writeAsync(data);
 	}
 
 	bool SPIDisplayInterface::writeCommand(const uint8_t command) {
-		GPIO::write(_DCPin, false);
+		_SPIDevice.waitAllAsync();
+
+		setDCPinState(false);
 		const auto result = _SPIDevice.write(command);
-		GPIO::write(_DCPin, true);
+		setDCPinState(true);
 
 		return result;
 	}

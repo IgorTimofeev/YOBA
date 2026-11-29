@@ -29,11 +29,8 @@ namespace YOBA {
 		public:
 			static void reallocate(
 				uint8_t*& buffer,
-				const size_t length
-
-				#ifdef YOBA_SYSTEM_PSRAM
-					, const bool usePSRAM
-				#endif
+				const size_t length,
+				const bool usePSRAM
 			);
 	};
 
@@ -64,8 +61,13 @@ namespace YOBA {
 				const uint32_t frequencyHz
 			);
 
-			virtual bool write(const uint8_t data);
-			virtual bool write(const std::span<const uint8_t> data);
+			bool write(const uint8_t data);
+			bool write(const std::span<const uint8_t> data);
+
+			bool waitOneAsync();
+			bool waitAllAsync();
+			bool writeAsync(uint8_t data);
+			bool writeAsync(std::span<const uint8_t> data);
 
 		private:
 			uint8_t _MOSIPin {};
@@ -74,6 +76,12 @@ namespace YOBA {
 			uint32_t _frequencyHz {};
 
 			spi_device_handle_t _deviceHandle {};
+
+			// Ring buffer for async transactions
+			constexpr static uint8_t _maxAsyncTransactionCount = 1;
+			spi_transaction_t asyncTransactions[_maxAsyncTransactionCount] {};
+			uint8_t _asyncTransactionHead = 0;
+			uint8_t _asyncTransactionCount = 0;
 	};
 
 	class I2CDevice {

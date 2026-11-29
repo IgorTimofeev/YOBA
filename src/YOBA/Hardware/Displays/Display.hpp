@@ -15,8 +15,8 @@ namespace YOBA {
 
 				const Size& size,
 				const Rotation rotation,
-				const PixelOrder pixelOrder,
-				const ColorModel colorModel
+				const ColorModel colorModel,
+				const PixelOrder pixelOrder
 			);
 
 		protected:
