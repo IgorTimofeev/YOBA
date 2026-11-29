@@ -10,6 +10,7 @@
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include <driver/gpio.h>
+#include <hal/gpio_ll.h>
 
 #include <esp_heap_caps.h>
 #include <esp_timer.h>
@@ -145,7 +146,7 @@ namespace YOBA {
 
 		// D/C pin should be used for this transaction
 		if (DCPin >= 0)
-			GPIO::write(DCPin, false);
+			gpio_ll_set_level(&::GPIO, DCPin, false);
 	}
 
 	void SPIDevice::transactionPostCallback(spi_transaction_t* transaction) {
@@ -153,7 +154,34 @@ namespace YOBA {
 
 		// D/C pin should be used for this transaction
 		if (DCPin >= 0)
-			GPIO::write(DCPin, true);
+			gpio_ll_set_level(&::GPIO, DCPin, true);
+	}
+
+	spi_transaction_t* SPIDevice::prepareNextTransaction() {
+		const auto transaction = &asyncTransactions[_asyncTransactionHead];
+		std::memset(transaction, 0, sizeof(spi_transaction_t));
+
+		return transaction;
+	}
+
+	bool SPIDevice::enqueueTransaction(spi_transaction_t* transaction) {
+		if (ESP_ERROR_CHECK_WITHOUT_ABORT(spi_device_queue_trans(_deviceHandle, transaction, portMAX_DELAY)) != ESP_OK)
+			return false;
+
+		_asyncTransactionHead = (_asyncTransactionHead + 1) % _maxAsyncTransactionCount;
+		_asyncTransactionCount++;
+
+		return true;
+	}
+
+	bool SPIDevice::enqueueByte(const uint8_t data, const intptr_t user) {
+		const auto transaction = prepareNextTransaction();
+		transaction->tx_data[0] = data;
+		transaction->flags = SPI_TRANS_USE_TXDATA;
+		transaction->length = 8;
+		transaction->user = reinterpret_cast<void*>(user);
+
+		return enqueueTransaction(transaction);
 	}
 
 	bool SPIDevice::waitOneUnchecked() {
@@ -194,46 +222,33 @@ namespace YOBA {
 		if (!waitOneIfLimitReached())
 			return false;
 
-		spi_transaction_t transaction {};
-		transaction.tx_data[0] = data;
-		transaction.flags = SPI_TRANS_USE_TXDATA;
-		transaction.length = 8;
-		transaction.user = reinterpret_cast<void*>(-1);
-
-		return ESP_ERROR_CHECK_WITHOUT_ABORT(spi_device_polling_transmit(_deviceHandle, &transaction)) == ESP_OK;
+		return enqueueByte(data, -1);
 	}
 
 	bool SPIDevice::write(const std::span<const uint8_t> data) {
 		if (!waitOneIfLimitReached())
 			return false;
 
-		const auto transaction = &asyncTransactions[_asyncTransactionHead];
-		std::memset(transaction, 0, sizeof(spi_transaction_t));
-
-		transaction->tx_buffer = data.data();
-		transaction->length = data.size() * 8;
+		const auto transaction = prepareNextTransaction();
 		transaction->user = reinterpret_cast<void*>(-1);
+		transaction->length = data.size() * 8;
 
-		if (ESP_ERROR_CHECK_WITHOUT_ABORT(spi_device_queue_trans(_deviceHandle, transaction, portMAX_DELAY)) != ESP_OK)
-			return false;
+		if (data.size() < 4) {
+			std::memcpy(transaction->tx_data, data.data(), data.size());
+			transaction->flags = SPI_TRANS_USE_TXDATA;
+		}
+		else {
+			transaction->tx_buffer = data.data();
+		}
 
-		_asyncTransactionHead = (_asyncTransactionHead + 1) % _maxAsyncTransactionCount;
-		_asyncTransactionCount++;
-
-		return true;
+		return enqueueTransaction(transaction);
 	}
 
 	bool SPIDevice::writeCommand(const uint8_t command) {
 		if (!waitOneIfLimitReached())
 			return false;
 
-		spi_transaction_t transaction {};
-		transaction.tx_data[0] = command;
-		transaction.flags = SPI_TRANS_USE_TXDATA;
-		transaction.length = 8;
-		transaction.user = reinterpret_cast<void*>(static_cast<intptr_t>(_DCPin));
-
-		return ESP_ERROR_CHECK_WITHOUT_ABORT(spi_device_polling_transmit(_deviceHandle, &transaction)) == ESP_OK;
+		return enqueueByte(command, _DCPin);
 	}
 
 	// -------------------------------- I2C --------------------------------

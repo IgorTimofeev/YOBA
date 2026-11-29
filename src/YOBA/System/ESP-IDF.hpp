@@ -18,6 +18,8 @@
 #include <driver/spi_master.h>
 #include <driver/i2c_master.h>
 
+#include <esp_attr.h>
+
 namespace YOBA {
 	class Timer {
 		public:
@@ -78,17 +80,21 @@ namespace YOBA {
 
 			spi_device_handle_t _deviceHandle {};
 
-			static void transactionPreCallback(spi_transaction_t* transaction);
-			static void transactionPostCallback(spi_transaction_t* transaction);
+			static IRAM_ATTR void transactionPreCallback(spi_transaction_t* transaction);
+			static IRAM_ATTR void transactionPostCallback(spi_transaction_t* transaction);
 
 			// Ring buffer for async transactions
-			constexpr static uint8_t _maxAsyncTransactionCount = 10;
+			constexpr static uint8_t _maxAsyncTransactionCount = 8;
 			spi_transaction_t asyncTransactions[_maxAsyncTransactionCount] {};
 			uint8_t _asyncTransactionHead = 0;
 			uint8_t _asyncTransactionCount = 0;
 
 			bool waitOneUnchecked();
 			bool waitOneIfLimitReached();
+
+			spi_transaction_t* prepareNextTransaction();
+			bool enqueueTransaction(spi_transaction_t*);
+			bool enqueueByte(uint8_t data, intptr_t user);
 	};
 
 	class I2CDevice {
