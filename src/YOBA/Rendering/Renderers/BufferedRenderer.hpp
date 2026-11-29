@@ -35,11 +35,12 @@ namespace YOBA {
 			uint16_t _flushingChunkHeight = 0;
 
 			virtual size_t computeFrameBufferLength() const = 0;
+			virtual uint16_t computeFlushingChunkHeight() const;
+
 			void updateFromTarget() override;
+
 			void reallocateFrameBuffers();
 			void swapFrameBuffers();
-
-			virtual uint16_t computeFlushingChunkHeight() const;
 
 		private:
 

@@ -47,6 +47,10 @@ namespace YOBA {
 		return _DCPin;
 	}
 
+	bool SPIDisplayInterface::awaitWriting() {
+		return _SPIDevice.waitAllAsync();
+	}
+
 	bool SPIDisplayInterface::write(const uint8_t data) {
 		return _SPIDevice.writeAsync(data);
 	}

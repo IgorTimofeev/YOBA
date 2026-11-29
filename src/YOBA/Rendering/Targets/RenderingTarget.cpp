@@ -18,6 +18,10 @@ namespace YOBA {
 		updateSizeFromRotation();
 	}
 
+	void RenderingTarget::awaitPreviousFlush() {
+
+	}
+
 	PixelOrder RenderingTarget::getPixelOrder() const {
 		return _pixelOrder;
 	}
@@ -30,16 +34,13 @@ namespace YOBA {
 		return _size;
 	}
 
-	void RenderingTarget::setDefaultSize(const Size& size) {
+	void RenderingTarget::setNativeSize(const Size& size) {
 		if (size == _nativeSize)
 			return;
 
 		_nativeSize = size;
 
-		updateSizeFromRotation();
-
-		if (_renderer)
-			_renderer->updateFromTarget();
+		updateSizeAndRenderer();
 
 		onDefaultSizeChanged();
 	}
@@ -54,10 +55,7 @@ namespace YOBA {
 
 		_rotation = value;
 
-		updateSizeFromRotation();
-
-		if (_renderer)
-			_renderer->updateFromTarget();
+		updateSizeAndRenderer();
 
 		onRotationChanged();
 	}
@@ -82,6 +80,18 @@ namespace YOBA {
 		}
 	}
 
+	void RenderingTarget::onDefaultSizeChanged() {
+
+	}
+
+	void RenderingTarget::onRotationChanged() {
+
+	}
+
+	Renderer* RenderingTarget::getRenderer() const {
+		return _renderer;
+	}
+
 	void RenderingTarget::updateSizeFromRotation() {
 		switch (_rotation) {
 			case Rotation::none:
@@ -97,16 +107,11 @@ namespace YOBA {
 		}
 	}
 
-	void RenderingTarget::onDefaultSizeChanged() {
+	void RenderingTarget::updateSizeAndRenderer() {
+		updateSizeFromRotation();
 
-	}
-
-	void RenderingTarget::onRotationChanged() {
-
-	}
-
-	Renderer* RenderingTarget::getRenderer() const {
-		return _renderer;
+		if (_renderer)
+			_renderer->updateFromTarget();
 	}
 
 	bool RenderingTarget::operator==(const RenderingTarget& rhs) const {

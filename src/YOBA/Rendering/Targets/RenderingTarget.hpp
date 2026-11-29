@@ -45,6 +45,8 @@ namespace YOBA {
 				PixelOrder pixelOrder
 			);
 
+			virtual void awaitPreviousFlush();
+
 			virtual void flush(const Rectangle& bounds, const std::span<uint8_t> frameBuffer) = 0;
 
 			PixelOrder getPixelOrder() const;
@@ -52,7 +54,7 @@ namespace YOBA {
 
 			const Size& getSize() const;
 
-			void setDefaultSize(const Size& size);
+			void setNativeSize(const Size& size);
 
 			Rotation getRotation() const;
 			void setRotation(Rotation value);
@@ -76,5 +78,6 @@ namespace YOBA {
 
 		private:
 			void updateSizeFromRotation();
+			void updateSizeAndRenderer();
 	};
 }

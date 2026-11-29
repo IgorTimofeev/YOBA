@@ -36,6 +36,10 @@ namespace YOBA {
 				_frameBufferLength,
 				_usePSRAM
 			);
+
+			// Just in case
+			_frameBuffers[0] = _frameBuffer;
+			_frameBuffers[1] = nullptr;
 		}
 	}
 

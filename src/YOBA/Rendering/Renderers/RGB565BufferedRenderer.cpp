@@ -9,17 +9,20 @@ namespace YOBA {
 	}
 
 	void RGB565BufferedRenderer::flush() {
+		_target->awaitPreviousFlush();
+				
 		const auto& size = _target->getSize();
-		auto transactionBufferPtr = _frameBuffer;
-		const size_t transactionBufferLength = size.getWidth() * _flushingChunkHeight * 2;
+
+		auto chunkPtr = _frameBuffer;
+		const size_t chunkLength = size.getWidth() * _flushingChunkHeight * 2;
 
 		for (uint16_t y = 0; y < size.getHeight(); y += _flushingChunkHeight) {
 			_target->flush(
 				Rectangle(0, y, size.getWidth(), _flushingChunkHeight),
-				{ transactionBufferPtr, transactionBufferLength }
+				{ chunkPtr, chunkLength }
 			);
 
-			transactionBufferPtr += transactionBufferLength;
+			chunkPtr += chunkLength;
 		}
 
 		swapFrameBuffers();

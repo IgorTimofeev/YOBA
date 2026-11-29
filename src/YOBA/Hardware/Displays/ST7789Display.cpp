@@ -184,6 +184,10 @@ namespace YOBA {
 		_interface->write(data);
 	}
 
+	void ST7789Display::awaitPreviousFlush() {
+
+	}
+
 	void ST7789Display::flush(const Rectangle& bounds, const std::span<uint8_t> frameBuffer) {
 		uint8_t data[4];
 

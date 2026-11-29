@@ -24,6 +24,8 @@ namespace YOBA {
 			SPIDevice& getSPIDevice();
 			int8_t getDCPin() const;
 
+			bool awaitWriting() override;
+
 			bool write(const uint8_t data) override;
 			bool write(const std::span<const uint8_t> data) override;
 			bool writeCommand(const uint8_t command) override;

@@ -20,6 +20,8 @@ namespace YOBA {
 				ColorModel colorModel = ColorModel::RGB565
 			);
 
+			void awaitPreviousFlush() override;
+
 			void flush(const Rectangle& bounds, const std::span<uint8_t> frameBuffer) override;
 
 			void turnOn() const;
