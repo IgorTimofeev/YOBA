@@ -12,8 +12,9 @@ A hardcore UI framework written on modern C++ for embedded devices
 to convert your dick pics into production-ready projects
 - A clear distinction between UI, renderers and rendering targets (screens, desktop windows, etc.),
 all of which can be used separately
-- Monochrome, RGB 565/666/888, ARGB & indexed colors support
-- Out-of-box drivers for the most popular displays like ILI9341, ST7789, ST7565, GC9A01, and SH1106
+- Monochrome, RGB 565/666/888, ARGB & indexed renderers
+- PSRAM & double buffering support
+- Out-of-box drivers for the most popular displays like ILI9341, ST7789, ST7565, GC9A01, SH1106, etc.
 - HAL for easy integration of third-party MCUs
 - [SFML](https://github.com/sfml/sfml) support for cross-platform testing
 
