@@ -15,15 +15,17 @@ namespace YOBA {
 			void setup(
 				DisplayInterface* displayInterface,
 
-				const Size& size = Size(240, 320),
+				const Size& nativeSize = Size(240, 320),
 				Rotation rotation = Rotation::none,
 				ColorModel colorModel = ColorModel::RGB565
 			);
 
-			void flush(const Rectangle& bounds, const std::span<uint8_t> pixelBuffer) override;
+			void waitForPixelWriting() override;
 
-			void turnOn();
-			void turnOff();
+			void writePixels(const Rectangle& bounds, const std::span<uint8_t> pixels) override;
+
+			void turnOn() const;
+			void turnOff() const;
 
 		protected:
 			void onRotationChanged() override;

@@ -4,65 +4,73 @@
 #include <YOBA/Core/Rectangle.hpp>
 
 namespace YOBA {
-	size_t RGB565BufferedRenderer::computePixelBufferLength() const {
+	size_t RGB565BufferedRenderer::computeFrameBufferLength() const {
 		return _target->getSize().getSquare() * 2;
 	}
 
 	void RGB565BufferedRenderer::flush() {
+		// Waiting for all async writing to complete (it not yet)
+		_target->waitForPixelWriting();
+
+		// Flushing frame buffer chunk-by-chunk onto target
 		const auto& size = _target->getSize();
-		auto transactionBufferPtr = _pixelBuffer;
-		const size_t transactionBufferLength = size.getWidth() * _flushingChunkHeight * 2;
+
+		auto chunkPtr = _frameBuffer;
+		const size_t chunkLength = size.getWidth() * _flushingChunkHeight * 2;
 
 		for (uint16_t y = 0; y < size.getHeight(); y += _flushingChunkHeight) {
-			_target->flush(
+			_target->writePixels(
 				Rectangle(0, y, size.getWidth(), _flushingChunkHeight),
-				{ transactionBufferPtr, transactionBufferLength }
+				{ chunkPtr, chunkLength }
 			);
 
-			transactionBufferPtr += transactionBufferLength;
+			chunkPtr += chunkLength;
 		}
+
+		// Next writing will be on
+		swapFrameBuffers();
 	}
 
 	void RGB565BufferedRenderer::clearNative(const Color* color) {
 		std::fill_n(
-			reinterpret_cast<uint16_t*>(_pixelBuffer),
-			getPixelBufferLength() / 2,
+			reinterpret_cast<uint16_t*>(_frameBuffer),
+			getFrameBufferLength() / 2,
 			static_cast<const RGB565Color*>(color)->getValue()
 		);
 	}
 
 	void RGB565BufferedRenderer::setPixelNative(const Point& point, const Color* color) {
-		*(reinterpret_cast<uint16_t*>(_pixelBuffer) + getPixelIndex(point))
+		*(reinterpret_cast<uint16_t*>(_frameBuffer) + getPixelIndex(point))
 			= static_cast<const RGB565Color*>(color)->getValue();
 	}
 
 	void RGB565BufferedRenderer::strokeHorizontalLineNative(const Point& point, const uint16_t length, const Color* color) {
 		std::fill_n(
-			reinterpret_cast<uint16_t*>(_pixelBuffer) + getPixelIndex(point),
+			reinterpret_cast<uint16_t*>(_frameBuffer) + getPixelIndex(point),
 			length,
 			static_cast<const RGB565Color*>(color)->getValue()
 		);
 	}
 
 	void RGB565BufferedRenderer::strokeVerticalLineNative(const Point& point, const uint16_t length, const Color* color) {
-		auto pixelBufferPtr = reinterpret_cast<uint16_t*>(_pixelBuffer) + getPixelIndex(point);
+		auto frameBufferPtr = reinterpret_cast<uint16_t*>(_frameBuffer) + getPixelIndex(point);
 		const uint16_t scanlineLength = _target->getSize().getWidth();
 		const auto value = static_cast<const RGB565Color*>(color)->getValue();
 
 		for (uint16_t i = 0; i < length; i++) {
-			*pixelBufferPtr = value;
-			pixelBufferPtr += scanlineLength;
+			*frameBufferPtr = value;
+			frameBufferPtr += scanlineLength;
 		}
 	}
 
 	void RGB565BufferedRenderer::fillRectangleNative(const Rectangle& bounds, const Color* color) {
-		auto pixelBufferPtr = reinterpret_cast<uint16_t*>(_pixelBuffer) + getPixelIndex(bounds.getX(), bounds.getY());
+		auto frameBufferPtr = reinterpret_cast<uint16_t*>(_frameBuffer) + getPixelIndex(bounds.getX(), bounds.getY());
 		const uint16_t scanlineLength = _target->getSize().getWidth();
 		const auto value = static_cast<const RGB565Color*>(color)->getValue();
 
 		for (uint16_t i = 0; i < bounds.getHeight(); i++) {
-			std::fill_n(pixelBufferPtr, bounds.getWidth(), value);
-			pixelBufferPtr += scanlineLength;
+			std::fill_n(frameBufferPtr, bounds.getWidth(), value);
+			frameBufferPtr += scanlineLength;
 		}
 	}
 
@@ -72,8 +80,8 @@ namespace YOBA {
 		if (embeddedImage->getColorModel() != ColorModel::RGB565)
 			return;
 
-		auto pixelBufferPtr = reinterpret_cast<uint16_t*>(_pixelBuffer) + getPixelIndex(bounds.getPosition());
-		const size_t pixelBufferScanlineLength = _target->getSize().getWidth() - image->getSize().getWidth();
+		auto frameBufferPtr = reinterpret_cast<uint16_t*>(_frameBuffer) + getPixelIndex(bounds.getPosition());
+		const size_t frameBufferScanlineLength = _target->getSize().getWidth() - image->getSize().getWidth();
 
 		// With alpha
 		if (embeddedImage->getOptions() & EmbeddedImageOptions::alpha1Bit) {
@@ -94,15 +102,15 @@ namespace YOBA {
 							bitmapBitIndex = 0;
 							bitmapPtr++;
 
-							*pixelBufferPtr = *reinterpret_cast<const uint16_t*>(bitmapPtr);
-							pixelBufferPtr++;
+							*frameBufferPtr = *reinterpret_cast<const uint16_t*>(bitmapPtr);
+							frameBufferPtr++;
 							bitmapPtr += 2;
 						}
 						// Dark souls
 						else {
-							*pixelBufferPtr = static_cast<uint16_t>((*reinterpret_cast<const uint32_t*>(bitmapPtr) >> bitmapBitIndex) & 0xFFFF);
+							*frameBufferPtr = static_cast<uint16_t>((*reinterpret_cast<const uint32_t*>(bitmapPtr) >> bitmapBitIndex) & 0xFFFF);
 
-							pixelBufferPtr++;
+							frameBufferPtr++;
 							bitmapPtr += 2;
 						}
 					}
@@ -115,11 +123,11 @@ namespace YOBA {
 							bitmapPtr++;
 						}
 
-						pixelBufferPtr++;
+						frameBufferPtr++;
 					}
 				}
 
-				pixelBufferPtr += pixelBufferScanlineLength;
+				frameBufferPtr += frameBufferScanlineLength;
 			}
 		}
 		// Without
@@ -128,13 +136,13 @@ namespace YOBA {
 
 			for (uint16_t y = 0; y < image->getSize().getHeight(); y++) {
 				for (uint16_t x = 0; x < image->getSize().getWidth(); x++) {
-					*pixelBufferPtr = *bitmapPtr;
+					*frameBufferPtr = *bitmapPtr;
 
-					pixelBufferPtr++;
+					frameBufferPtr++;
 					bitmapPtr++;
 				}
 
-				pixelBufferPtr += pixelBufferScanlineLength;
+				frameBufferPtr += frameBufferScanlineLength;
 			}
 		}
 	}

@@ -4,18 +4,22 @@
 
 namespace YOBA {
 	void RenderingTarget::setup(
-		const Size& defaultSize,
+		const Size& nativeSize,
 		const Rotation rotation,
-		const PixelOrder pixelOrder,
-		const ColorModel colorModel
+		const ColorModel colorModel,
+		const PixelOrder pixelOrder
 	) {
-		_defaultSize = defaultSize;
-		_size = defaultSize;
+		_nativeSize = nativeSize;
+		_size = nativeSize;
 		_rotation = rotation;
-		_pixelOrder = pixelOrder;
 		_colorModel = colorModel;
+		_pixelOrder = pixelOrder;
 
 		updateSizeFromRotation();
+	}
+
+	void RenderingTarget::waitForPixelWriting() {
+
 	}
 
 	PixelOrder RenderingTarget::getPixelOrder() const {
@@ -30,16 +34,13 @@ namespace YOBA {
 		return _size;
 	}
 
-	void RenderingTarget::setDefaultSize(const Size& size) {
-		if (size == _defaultSize)
+	void RenderingTarget::setNativeSize(const Size& size) {
+		if (size == _nativeSize)
 			return;
 
-		_defaultSize = size;
+		_nativeSize = size;
 
-		updateSizeFromRotation();
-
-		if (_renderer)
-			_renderer->updateFromTarget();
+		updateSizeAndRenderer();
 
 		onDefaultSizeChanged();
 	}
@@ -54,10 +55,7 @@ namespace YOBA {
 
 		_rotation = value;
 
-		updateSizeFromRotation();
-
-		if (_renderer)
-			_renderer->updateFromTarget();
+		updateSizeAndRenderer();
 
 		onRotationChanged();
 	}
@@ -82,21 +80,6 @@ namespace YOBA {
 		}
 	}
 
-	void RenderingTarget::updateSizeFromRotation() {
-		switch (_rotation) {
-			case Rotation::none:
-			case Rotation::clockwise180:
-				_size = _defaultSize;
-				break;
-
-			case Rotation::clockwise90:
-			case Rotation::clockwise270:
-				_size.setWidth(_defaultSize.getHeight());
-				_size.setHeight(_defaultSize.getWidth());
-				break;
-		}
-	}
-
 	void RenderingTarget::onDefaultSizeChanged() {
 
 	}
@@ -109,10 +92,32 @@ namespace YOBA {
 		return _renderer;
 	}
 
+	void RenderingTarget::updateSizeFromRotation() {
+		switch (_rotation) {
+			case Rotation::none:
+			case Rotation::clockwise180:
+				_size = _nativeSize;
+				break;
+
+			case Rotation::clockwise90:
+			case Rotation::clockwise270:
+				_size.setWidth(_nativeSize.getHeight());
+				_size.setHeight(_nativeSize.getWidth());
+				break;
+		}
+	}
+
+	void RenderingTarget::updateSizeAndRenderer() {
+		updateSizeFromRotation();
+
+		if (_renderer)
+			_renderer->updateFromTarget();
+	}
+
 	bool RenderingTarget::operator==(const RenderingTarget& rhs) const {
 		return
 			_rotation == rhs._rotation
-			&& _defaultSize == rhs._defaultSize
+			&& _nativeSize == rhs._nativeSize
 			&& _colorModel == rhs._colorModel
 			&& _pixelOrder == rhs._pixelOrder;
 	}

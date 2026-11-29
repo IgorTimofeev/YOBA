@@ -11,31 +11,31 @@ namespace YOBA {
 	void ST7789Display::setup(
 		DisplayInterface* displayInterface,
 
-		const Size& size,
+		const Size& nativeSize,
 		const Rotation rotation,
 		const ColorModel colorModel
 	) {
 		Display::setup(
 			displayInterface,
 
-			size,
+			nativeSize,
 			rotation,
-			PixelOrder::YNormalXNormal,
-			colorModel
+			colorModel,
+			PixelOrder::YNormalXNormal
 		);
 
 		// Reset pin
 		if (_interface->getRSTPin() >= 0)
-			_interface->toggleRSTPin(100, 100);
+			_interface->toggleRSTPin(10, 12);
 
 		uint8_t data[14];
 
 		_interface->writeCommand(ST7789_SLPOUT);   // Sleep out
-		Timer::delayMs(120);
+		Timer::delayMs(10);
 
 		_interface->writeCommand(ST7789_NORON);    // Normal display mode on
 
-		//------------------------------display and color format setting--------------------------------//
+		//------------------------------ Display and color format --------------------------------
 
 		writeMADCTLCommand();
 
@@ -53,9 +53,9 @@ namespace YOBA {
 		_interface->writeCommand(ST7789_COLMOD);
 		_interface->write(0x55);
 
-		Timer::delayMs(10);
+		// Timer::delayMs(10);
 
-		//--------------------------------ST7789V Frame rate setting----------------------------------//
+		//-------------------------------- Frame rate --------------------------------
 
 		data[0] = 0x0c;
 		data[1] = 0x0c;
@@ -69,7 +69,7 @@ namespace YOBA {
 		_interface->writeCommand(ST7789_GCTRL);
 		_interface->write(0x35);
 
-		//---------------------------------ST7789V Power setting--------------------------------------//
+		//-------------------------------- Power --------------------------------
 
 		// JLX240 display datasheet
 		_interface->writeCommand(ST7789_VCOMS);
@@ -98,7 +98,7 @@ namespace YOBA {
 		_interface->writeCommand(ST7789_PWCTRL1);
 		_interface->write({ data, 2 });
 
-		//--------------------------------ST7789V gamma setting---------------------------------------//
+		// -------------------------------- Gamma --------------------------------
 
 		data[0] = 0xd0;
 		data[1] = 0x00;
@@ -149,10 +149,6 @@ namespace YOBA {
 		data[3] = 0x3F;
 		_interface->writeCommand(ST7789_RASET);
 		_interface->write({ data, 4 });
-
-		///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-		Timer::delayMs(120);
 	}
 
 	void ST7789Display::onRotationChanged() {
@@ -188,38 +184,40 @@ namespace YOBA {
 		_interface->write(data);
 	}
 
-	void ST7789Display::flush(const Rectangle& bounds, const std::span<uint8_t> pixelBuffer) {
+	void ST7789Display::waitForPixelWriting() {
+		_interface->waitAll();
+	}
+
+	void ST7789Display::writePixels(const Rectangle& bounds, const std::span<uint8_t> pixels) {
 		uint8_t data[4];
 
-		// Column Address Set
-		data[0] = bounds.getX() >> 8; //Start Col High
-		data[1] = bounds.getX() & 0xff; //Start Col Low
-		data[2] = bounds.getX2() >> 8; //End Col High
-		data[3] = bounds.getX2() & 0xff; //End Col Low
+		// Column address set
+		data[0] = bounds.getX() >> 8; // Start col High
+		data[1] = bounds.getX() & 0xff; // Start col Low
+		data[2] = bounds.getX2() >> 8; // End col High
+		data[3] = bounds.getX2() & 0xff; //End col Low
 		_interface->writeCommand(0x2A);
-		_interface->write({ data, 4});
+		_interface->write({ data, 4 });
 
-		//Page address set
+		// Page address set
 		data[0] = bounds.getY() >> 8; //Start page high
 		data[1] = bounds.getY() & 0xff; // Start page low
 		data[2] = bounds.getY2() >> 8; // End page high
 		data[3] = bounds.getY2() & 0xff; // End page low
 		_interface->writeCommand(0x2B);
-		_interface->write({ data, 4});
+		_interface->write({ data, 4 });
 
 		// Memory write
 		_interface->writeCommand(0x2C);
-		_interface->write(pixelBuffer);
+		_interface->write(pixels);
 	}
 
-	void ST7789Display::turnOff() {
+	void ST7789Display::turnOff() const {
 		_interface->writeCommand(ST7789_DISPOFF);
-		Timer::delayMs(120);
 	}
 
-	void ST7789Display::turnOn() {
+	void ST7789Display::turnOn() const {
 		_interface->writeCommand(ST7789_DISPON);
-		Timer::delayMs(120);
 	}
 }
 

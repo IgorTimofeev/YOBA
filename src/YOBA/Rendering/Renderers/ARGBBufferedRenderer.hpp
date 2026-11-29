@@ -8,7 +8,7 @@ namespace YOBA {
 			void flush() override;
 
 		protected:
-			size_t computePixelBufferLength() const override;
+			size_t computeFrameBufferLength() const override;
 
 			void clearNative(const Color* color) override;
 			void setPixelNative(const Point& point, const Color* color) override;

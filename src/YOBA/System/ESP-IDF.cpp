@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <cstring>
 #include <limits>
+#include <assert.h>
 
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
@@ -30,11 +31,8 @@ namespace YOBA {
 
 	void Memory::reallocate(
 		uint8_t*& buffer,
-		const size_t length
-
-		#ifdef YOBA_SYSTEM_PSRAM
-			, const bool usePSRAM
-		#endif
+		const size_t length,
+		const bool usePSRAM
 	) {
 		if (buffer)
 			heap_caps_free(buffer);
@@ -49,6 +47,10 @@ namespace YOBA {
 
 		#else
 			buffer = static_cast<uint8_t*>(heap_caps_malloc(length, MALLOC_CAP_DMA | MALLOC_CAP_CACHE_ALIGNED));
+
+			if (usePSRAM)
+				ESP_LOGW("YOBA", "Attempted to allocate memory in PSRAM, but seems like MCU doesn't have one");
+
 		#endif
 
 		assert(buffer != nullptr && "Failed to allocate memory");
@@ -87,15 +89,23 @@ namespace YOBA {
 		const uint8_t MOSIPin,
 		const uint8_t SCKPin,
 		const int8_t SSPin,
+		const int8_t DCPin,
 
-		const uint8_t busNumber,
+		const uint8_t busIndex,
 		const uint8_t mode,
 		const uint32_t frequencyHz
 	) {
 		_MOSIPin = MOSIPin;
 		_SCKPin = SCKPin;
 		_SSPin = SSPin;
+		_DCPin = DCPin;
 		_frequencyHz = frequencyHz;
+
+		// D/C pin
+		if (_DCPin >= 0) {
+			GPIO::setMode(_DCPin, GPIO::PinMode::output);
+			GPIO::write(_DCPin, true);
+		}
 
 		// Bus
 		spi_bus_config_t busConfig {};
@@ -107,7 +117,7 @@ namespace YOBA {
 		busConfig.max_transfer_sz = 0xFFFF;
 
 		// May be already initialized
-		const auto result = spi_bus_initialize(static_cast<spi_host_device_t>(busNumber), &busConfig, SPI_DMA_CH_AUTO);
+		const auto result = spi_bus_initialize(static_cast<spi_host_device_t>(busIndex), &busConfig, SPI_DMA_CH_AUTO);
 		if (result != ESP_OK && result != ESP_ERR_INVALID_STATE) {
 			ESP_ERROR_CHECK(result);
 			return;
@@ -119,37 +129,111 @@ namespace YOBA {
 		interfaceConfig.clock_speed_hz = static_cast<int>(_frequencyHz);
 		interfaceConfig.spics_io_num = static_cast<int>(_SSPin);
 		interfaceConfig.flags = SPI_DEVICE_NO_DUMMY;
-		interfaceConfig.queue_size = 1;
+		interfaceConfig.queue_size = _maxAsyncTransactionCount;
 
-		ESP_ERROR_CHECK(spi_bus_add_device(static_cast<spi_host_device_t>(busNumber), &interfaceConfig, &_deviceHandle));
+		// Only for devices with DC pin
+		if (_DCPin >= 0) {
+			interfaceConfig.pre_cb = transactionPreCallback;
+			interfaceConfig.post_cb = transactionPostCallback;
+		}
+
+		ESP_ERROR_CHECK(spi_bus_add_device(static_cast<spi_host_device_t>(busIndex), &interfaceConfig, &_deviceHandle));
+	}
+
+	void SPIDevice::transactionPreCallback(spi_transaction_t* transaction) {
+		const auto DCPin = static_cast<int8_t>(reinterpret_cast<intptr_t>(transaction->user));
+
+		// D/C pin should be used for this transaction
+		if (DCPin >= 0)
+			GPIO::write(DCPin, false);
+	}
+
+	void SPIDevice::transactionPostCallback(spi_transaction_t* transaction) {
+		const auto DCPin = static_cast<int8_t>(reinterpret_cast<intptr_t>(transaction->user));
+
+		// D/C pin should be used for this transaction
+		if (DCPin >= 0)
+			GPIO::write(DCPin, true);
+	}
+
+	bool SPIDevice::waitOneUnchecked() {
+		// Waiting for next async transaction to complete
+		spi_transaction_t* t;
+		if (ESP_ERROR_CHECK_WITHOUT_ABORT(spi_device_get_trans_result(_deviceHandle, &t, portMAX_DELAY)) != ESP_OK)
+			return false;
+
+		// Ready for more
+		_asyncTransactionCount--;
+
+		return true;
+	}
+
+	bool SPIDevice::waitOneIfLimitReached() {
+		if (_asyncTransactionCount < _maxAsyncTransactionCount)
+			return true;
+
+		return waitOneUnchecked();
+	}
+
+	bool SPIDevice::waitOne() {
+		if (_asyncTransactionCount == 0)
+			return true;
+
+		return waitOneUnchecked();
+	}
+
+	bool SPIDevice::waitAll() {
+		while (_asyncTransactionCount > 0)
+			if (!waitOneUnchecked())
+				return false;
+
+		return true;
 	}
 
 	bool SPIDevice::write(const uint8_t data) {
+		if (!waitOneIfLimitReached())
+			return false;
+
 		spi_transaction_t transaction {};
 		transaction.tx_data[0] = data;
 		transaction.flags = SPI_TRANS_USE_TXDATA;
 		transaction.length = 8;
-		transaction.user = this;
+		transaction.user = reinterpret_cast<void*>(-1);
 
 		return ESP_ERROR_CHECK_WITHOUT_ABORT(spi_device_polling_transmit(_deviceHandle, &transaction)) == ESP_OK;
 	}
 
 	bool SPIDevice::write(const std::span<const uint8_t> data) {
+		if (!waitOneIfLimitReached())
+			return false;
+
+		const auto transaction = &asyncTransactions[_asyncTransactionHead];
+		std::memset(transaction, 0, sizeof(spi_transaction_t));
+
+		transaction->tx_buffer = data.data();
+		transaction->length = data.size() * 8;
+		transaction->user = reinterpret_cast<void*>(-1);
+
+		if (ESP_ERROR_CHECK_WITHOUT_ABORT(spi_device_queue_trans(_deviceHandle, transaction, portMAX_DELAY)) != ESP_OK)
+			return false;
+
+		_asyncTransactionHead = (_asyncTransactionHead + 1) % _maxAsyncTransactionCount;
+		_asyncTransactionCount++;
+
+		return true;
+	}
+
+	bool SPIDevice::writeCommand(const uint8_t command) {
+		if (!waitOneIfLimitReached())
+			return false;
+
 		spi_transaction_t transaction {};
-		transaction.user = this;
-		transaction.length = data.size() * 8;
+		transaction.tx_data[0] = command;
+		transaction.flags = SPI_TRANS_USE_TXDATA;
+		transaction.length = 8;
+		transaction.user = reinterpret_cast<void*>(static_cast<intptr_t>(_DCPin));
 
-		if (data.size() > 4) {
-			transaction.tx_buffer = data.data();
-
-			return ESP_ERROR_CHECK_WITHOUT_ABORT(spi_device_transmit(_deviceHandle, &transaction)) == ESP_OK;
-		}
-		else {
-			std::memcpy(transaction.tx_data, data.data(), data.size());
-			transaction.flags = SPI_TRANS_USE_TXDATA;
-
-			return ESP_ERROR_CHECK_WITHOUT_ABORT(spi_device_polling_transmit(_deviceHandle, &transaction)) == ESP_OK;
-		}
+		return ESP_ERROR_CHECK_WITHOUT_ABORT(spi_device_polling_transmit(_deviceHandle, &transaction)) == ESP_OK;
 	}
 
 	// -------------------------------- I2C --------------------------------

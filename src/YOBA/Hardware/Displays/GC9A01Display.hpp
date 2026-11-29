@@ -17,13 +17,13 @@ namespace YOBA {
 			void setup(
 				DisplayInterface* displayInterface,
 
-				const Size& size = Size(240, 240),
+				const Size& nativeSize = Size(240, 240),
 				Rotation rotation = Rotation::none,
 				ColorModel colorModel = ColorModel::RGB565
 			);
 
 			void writeMADCTLCommand();
-			void flush(const Rectangle& bounds, const std::span<uint8_t> pixelBuffer) override;
+			void writePixels(const Rectangle& bounds, const std::span<uint8_t> pixels) override;
 			void turnOn();
 			void turnOff();
 

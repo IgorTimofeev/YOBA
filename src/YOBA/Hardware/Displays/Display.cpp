@@ -8,18 +8,18 @@ namespace YOBA {
 	void Display::setup(
 		DisplayInterface* displayInterface,
 
-		const Size& size,
+		const Size& nativeSize,
 		const Rotation rotation,
-		const PixelOrder pixelOrder,
-		const ColorModel colorModel
+		const ColorModel colorModel,
+		const PixelOrder pixelOrder
 	) {
 		_interface = displayInterface;
 
 		RenderingTarget::setup(
-			size,
+			nativeSize,
 			rotation,
-			pixelOrder,
-			colorModel
+			colorModel,
+			pixelOrder
 		);
 	}
 }
