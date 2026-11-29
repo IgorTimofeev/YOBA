@@ -9,9 +9,6 @@ namespace YOBA {
 	}
 
 	void RGB565BufferedRenderer::flush() {
-		// Waiting for all async writing to complete (it not yet)
-		_target->waitForPixelWriting();
-
 		// Flushing frame buffer chunk-by-chunk onto target
 		const auto& size = _target->getSize();
 
@@ -26,9 +23,6 @@ namespace YOBA {
 
 			chunkPtr += chunkLength;
 		}
-
-		// Next writing will be on
-		swapFrameBuffers();
 	}
 
 	void RGB565BufferedRenderer::clearNative(const Color* color) {

@@ -51,10 +51,6 @@ namespace YOBA {
 				PixelOrder pixelOrder
 			);
 
-			// For targets with async I/O (like non-blocking SPI): should wait until all previous pixel writing operations will be completed
-			// For targets with non-async I/O: should do nothing
-			virtual void waitForPixelWriting();
-
 			virtual void writePixels(const Rectangle& bounds, const std::span<uint8_t> pixels) = 0;
 
 			PixelOrder getPixelOrder() const;

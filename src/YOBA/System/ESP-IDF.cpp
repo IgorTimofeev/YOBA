@@ -130,7 +130,7 @@ namespace YOBA {
 		interfaceConfig.clock_speed_hz = static_cast<int>(_frequencyHz);
 		interfaceConfig.spics_io_num = static_cast<int>(_SSPin);
 		interfaceConfig.flags = SPI_DEVICE_NO_DUMMY;
-		interfaceConfig.queue_size = _maxAsyncTransactionCount;
+		interfaceConfig.queue_size = 1;
 
 		// Only for devices with DC pin
 		if (_DCPin >= 0) {
@@ -157,98 +157,38 @@ namespace YOBA {
 			gpio_ll_set_level(&::GPIO, DCPin, true);
 	}
 
-	spi_transaction_t* SPIDevice::prepareNextTransaction() {
-		const auto transaction = &asyncTransactions[_asyncTransactionHead];
-		std::memset(transaction, 0, sizeof(spi_transaction_t));
+	bool SPIDevice::writeByteInternal(const uint8_t data, const int8_t DCValue) const {
+		spi_transaction_t transaction {};
+		transaction.tx_data[0] = data;
+		transaction.length = 8;
+		transaction.user = reinterpret_cast<void*>(static_cast<intptr_t>(DCValue));
+		transaction.flags = SPI_TRANS_USE_TXDATA;
 
-		return transaction;
+		return ESP_ERROR_CHECK_WITHOUT_ABORT(spi_device_polling_transmit(_deviceHandle, &transaction)) == ESP_OK;
 	}
 
-	bool SPIDevice::enqueueTransaction(spi_transaction_t* transaction) {
-		if (ESP_ERROR_CHECK_WITHOUT_ABORT(spi_device_queue_trans(_deviceHandle, transaction, portMAX_DELAY)) != ESP_OK)
-			return false;
-
-		_asyncTransactionHead = (_asyncTransactionHead + 1) % _maxAsyncTransactionCount;
-		_asyncTransactionCount++;
-
-		return true;
+	bool SPIDevice::write(const uint8_t data) const {
+		return writeByteInternal(data, -1);
 	}
 
-	bool SPIDevice::enqueueByte(const uint8_t data, const intptr_t user) {
-		const auto transaction = prepareNextTransaction();
-		transaction->tx_data[0] = data;
-		transaction->flags = SPI_TRANS_USE_TXDATA;
-		transaction->length = 8;
-		transaction->user = reinterpret_cast<void*>(user);
+	bool SPIDevice::write(const std::span<const uint8_t> data) const {
+		spi_transaction_t transaction {};
+		transaction.length = data.size() * 8;
+		transaction.user = reinterpret_cast<void*>(-1);
 
-		return enqueueTransaction(transaction);
-	}
-
-	bool SPIDevice::waitOneUnchecked() {
-		// Waiting for next async transaction to complete
-		spi_transaction_t* t;
-		if (ESP_ERROR_CHECK_WITHOUT_ABORT(spi_device_get_trans_result(_deviceHandle, &t, portMAX_DELAY)) != ESP_OK)
-			return false;
-
-		// Ready for more
-		_asyncTransactionCount--;
-
-		return true;
-	}
-
-	bool SPIDevice::waitOneIfLimitReached() {
-		if (_asyncTransactionCount < _maxAsyncTransactionCount)
-			return true;
-
-		return waitOneUnchecked();
-	}
-
-	bool SPIDevice::waitOne() {
-		if (_asyncTransactionCount == 0)
-			return true;
-
-		return waitOneUnchecked();
-	}
-
-	bool SPIDevice::waitAll() {
-		while (_asyncTransactionCount > 0)
-			if (!waitOneUnchecked())
-				return false;
-
-		return true;
-	}
-
-	bool SPIDevice::write(const uint8_t data) {
-		if (!waitOneIfLimitReached())
-			return false;
-
-		return enqueueByte(data, -1);
-	}
-
-	bool SPIDevice::write(const std::span<const uint8_t> data) {
-		if (!waitOneIfLimitReached())
-			return false;
-
-		const auto transaction = prepareNextTransaction();
-		transaction->user = reinterpret_cast<void*>(-1);
-		transaction->length = data.size() * 8;
-
-		if (data.size() < 4) {
-			std::memcpy(transaction->tx_data, data.data(), data.size());
-			transaction->flags = SPI_TRANS_USE_TXDATA;
+		if (data.size() <= std::size(transaction.tx_data)) {
+			std::memcpy(transaction.tx_data, data.data(), data.size());
+			transaction.flags = SPI_TRANS_USE_TXDATA;
 		}
 		else {
-			transaction->tx_buffer = data.data();
+			transaction.tx_buffer = data.data();
 		}
 
-		return enqueueTransaction(transaction);
+		return ESP_ERROR_CHECK_WITHOUT_ABORT(spi_device_transmit(_deviceHandle, &transaction)) == ESP_OK;
 	}
 
-	bool SPIDevice::writeCommand(const uint8_t command) {
-		if (!waitOneIfLimitReached())
-			return false;
-
-		return enqueueByte(command, _DCPin);
+	bool SPIDevice::writeCommand(const uint8_t command) const {
+		return writeByteInternal(command, _DCPin);
 	}
 
 	// -------------------------------- I2C --------------------------------

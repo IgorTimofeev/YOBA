@@ -149,7 +149,6 @@ namespace YOBA {
 		data[3] = 0x3F;
 		_interface->writeCommand(ST7789_RASET);
 		_interface->write({ data, 4 });
-		_interface->waitAll();
 	}
 
 	void ST7789Display::onRotationChanged() {
@@ -158,7 +157,7 @@ namespace YOBA {
 		writeMADCTLCommand();
 	}
 
-	void ST7789Display::writeMADCTLCommand() {
+	void ST7789Display::writeMADCTLCommand() const {
 		uint8_t data = MADCTL_BGR;
 
 		switch (getRotation()) {
@@ -185,10 +184,6 @@ namespace YOBA {
 		_interface->write(data);
 	}
 
-	void ST7789Display::waitForPixelWriting() {
-		_interface->waitAll();
-	}
-
 	void ST7789Display::writePixels(const Rectangle& bounds, const std::span<uint8_t> pixels) {
 		uint8_t data[4];
 
@@ -199,7 +194,6 @@ namespace YOBA {
 		data[3] = bounds.getX2() & 0xff; //End col Low
 		_interface->writeCommand(0x2A);
 		_interface->write({ data, 4 });
-		_interface->waitAll();
 
 		// Page address set
 		data[0] = bounds.getY() >> 8; //Start page high
@@ -208,7 +202,6 @@ namespace YOBA {
 		data[3] = bounds.getY2() & 0xff; // End page low
 		_interface->writeCommand(0x2B);
 		_interface->write({ data, 4 });
-		_interface->waitAll();
 
 		// Memory write
 		_interface->writeCommand(0x2C);

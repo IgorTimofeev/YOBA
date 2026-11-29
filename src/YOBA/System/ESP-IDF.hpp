@@ -64,12 +64,9 @@ namespace YOBA {
 				const uint32_t frequencyHz
 			);
 
-			bool waitOne();
-			bool waitAll();
-			bool write(uint8_t data);
-			bool write(std::span<const uint8_t> data);
-
-			bool writeCommand(const uint8_t command);
+			bool write(uint8_t data) const;
+			bool write(std::span<const uint8_t> data) const;
+			bool writeCommand(const uint8_t command) const;
 
 		private:
 			uint8_t _MOSIPin {};
@@ -83,18 +80,7 @@ namespace YOBA {
 			static IRAM_ATTR void transactionPreCallback(spi_transaction_t* transaction);
 			static IRAM_ATTR void transactionPostCallback(spi_transaction_t* transaction);
 
-			// Ring buffer for async transactions
-			constexpr static uint8_t _maxAsyncTransactionCount = 8;
-			spi_transaction_t asyncTransactions[_maxAsyncTransactionCount] {};
-			uint8_t _asyncTransactionHead = 0;
-			uint8_t _asyncTransactionCount = 0;
-
-			bool waitOneUnchecked();
-			bool waitOneIfLimitReached();
-
-			spi_transaction_t* prepareNextTransaction();
-			bool enqueueTransaction(spi_transaction_t*);
-			bool enqueueByte(uint8_t data, intptr_t user);
+			bool writeByteInternal(const uint8_t data, const int8_t DCValue) const;
 	};
 
 	class I2CDevice {

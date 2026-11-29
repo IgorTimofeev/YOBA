@@ -36,10 +36,6 @@ namespace YOBA {
 		return _SPIDevice;
 	}
 
-	bool SPIDisplayInterface::waitAll() {
-		return _SPIDevice.waitAll();
-	}
-
 	bool SPIDisplayInterface::write(const uint8_t data) {
 		return _SPIDevice.write(data);
 	}

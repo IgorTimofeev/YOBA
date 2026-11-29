@@ -3,60 +3,17 @@
 
 namespace YOBA {
 	void BufferedRenderer::setup(
-		const bool usePSRAM,
-		const bool useDoubleBuffering
+		const bool usePSRAM
 	) {
 		_usePSRAM = usePSRAM;
-		_useDoubleBuffering = useDoubleBuffering;
 	}
 
-	uint8_t BufferedRenderer::getFrameBufferCount() const {
-		return _frameBufferCount;
-	}
-
-	uint8_t** BufferedRenderer::getFrameBuffers() {
-		return _frameBuffers;
-	}
-
-	void BufferedRenderer::reallocateFrameBuffers() {
-		if (_useDoubleBuffering) {
-			_frameBufferCount = 2;
-
-			Memory::reallocate(
-				_frameBuffers[0],
-				_frameBufferLength,
-				_usePSRAM
-			);
-
-			Memory::reallocate(
-				_frameBuffers[1],
-				_frameBufferLength,
-				_usePSRAM
-			);
-		}
-		else {
-			_frameBufferCount = 1;
-
-			Memory::reallocate(
-				_frameBuffers[0],
-				_frameBufferLength,
-				_usePSRAM
-			);
-
-			_frameBuffers[1] = nullptr;
-		}
-
-		_frameBuffer = _frameBuffers[0];
-	}
-
-	void BufferedRenderer::swapFrameBuffers() {
-		if (!_useDoubleBuffering)
-			return;
-
-		_frameBuffer =
-			_frameBuffer == _frameBuffers[0]
-				? _frameBuffers[1]
-				: _frameBuffers[0];
+	void BufferedRenderer::reallocateFrameBuffer() {
+		Memory::reallocate(
+			_frameBuffer,
+			_frameBufferLength,
+			_usePSRAM
+		);
 	}
 
 	void BufferedRenderer::updateFromTarget() {
@@ -65,7 +22,7 @@ namespace YOBA {
 		_flushingChunkHeight = computeFlushingChunkHeight();
 		_frameBufferLength = computeFrameBufferLength();
 
-		reallocateFrameBuffers();
+		reallocateFrameBuffer();
 	}
 
 	uint8_t* BufferedRenderer::getFrameBuffer() const {

@@ -20,8 +20,6 @@ namespace YOBA {
 				ColorModel colorModel = ColorModel::RGB565
 			);
 
-			void waitForPixelWriting() override;
-
 			void writePixels(const Rectangle& bounds, const std::span<uint8_t> pixels) override;
 
 			void turnOn() const;
@@ -31,7 +29,7 @@ namespace YOBA {
 			void onRotationChanged() override;
 
 		private:
-			void writeMADCTLCommand();
+			void writeMADCTLCommand() const;
 
 			// -------------------------------- Commands & registers --------------------------------
 
