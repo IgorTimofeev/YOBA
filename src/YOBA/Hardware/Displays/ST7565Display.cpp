@@ -54,7 +54,7 @@ namespace YOBA {
 		setContrast(0x9);
 	}
 
-	void ST7565Display::flush(const Rectangle& bounds, const std::span<uint8_t> frameBuffer) {
+	void ST7565Display::writePixels(const Rectangle& bounds, const std::span<uint8_t> pixels) {
 //		for (uint8_t page = 0; page < pageCount; page++) {
 //			_SPIDevice.writeCommand(static_cast<uint8_t>(Command::SetPageAddress) | page);
 //			_SPIDevice.writeCommand(static_cast<uint8_t>(Command::SetColumnAddressLow));
@@ -74,7 +74,7 @@ namespace YOBA {
 			_interface->writeCommand(static_cast<uint8_t>(Command::RMW));
 
 			for (; col < static_cast<uint8_t>(getSize().getWidth()); col++) {
-				_interface->write(frameBuffer[getSize().getWidth() * p + col]);
+				_interface->write(pixels[getSize().getWidth() * p + col]);
 			}
 		}
 	}

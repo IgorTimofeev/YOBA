@@ -13,7 +13,7 @@ namespace YOBA {
 			void setup(
 				DisplayInterface* displayInterface,
 
-				const Size& size,
+				const Size& nativeSize,
 				const Rotation rotation,
 				const ColorModel colorModel,
 				const PixelOrder pixelOrder

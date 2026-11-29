@@ -55,33 +55,40 @@ namespace YOBA {
 				const uint8_t MOSIPin,
 				const uint8_t SCKPin,
 				const int8_t SSPin,
+				const int8_t DCPin,
 
-				const uint8_t busNumber,
+				const uint8_t busIndex,
 				const uint8_t mode,
 				const uint32_t frequencyHz
 			);
 
-			bool write(const uint8_t data);
-			bool write(const std::span<const uint8_t> data);
+			bool waitOne();
+			bool waitAll();
+			bool write(uint8_t data);
+			bool write(std::span<const uint8_t> data);
 
-			bool waitOneAsync();
-			bool waitAllAsync();
-			bool writeAsync(uint8_t data);
-			bool writeAsync(std::span<const uint8_t> data);
+			bool writeCommand(const uint8_t command);
 
 		private:
 			uint8_t _MOSIPin {};
 			uint8_t _SCKPin {};
 			int8_t _SSPin {};
+			int8_t _DCPin {};
 			uint32_t _frequencyHz {};
 
 			spi_device_handle_t _deviceHandle {};
 
+			static void transactionPreCallback(spi_transaction_t* transaction);
+			static void transactionPostCallback(spi_transaction_t* transaction);
+
 			// Ring buffer for async transactions
-			constexpr static uint8_t _maxAsyncTransactionCount = 1;
+			constexpr static uint8_t _maxAsyncTransactionCount = 10;
 			spi_transaction_t asyncTransactions[_maxAsyncTransactionCount] {};
 			uint8_t _asyncTransactionHead = 0;
 			uint8_t _asyncTransactionCount = 0;
+
+			bool waitOneUnchecked();
+			bool waitOneIfLimitReached();
 	};
 
 	class I2CDevice {

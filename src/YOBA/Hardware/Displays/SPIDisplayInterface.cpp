@@ -12,12 +12,10 @@ namespace YOBA {
 		const int8_t DCPin,
 		const int8_t RSTPin,
 
-		const uint8_t SPIBusNumber,
+		const uint8_t SPIBusIndex,
 		const uint8_t SPIMode,
 		const uint32_t SPIFrequencyHz
 	) {
-		_DCPin = DCPin;
-
 		DisplayInterface::setup(
 			RSTPin
 		);
@@ -26,51 +24,32 @@ namespace YOBA {
 			MOSIPin,
 			SCKPin,
 			SSPin,
+			DCPin,
 
-			SPIBusNumber,
+			SPIBusIndex,
 			SPIMode,
 			SPIFrequencyHz
 		);
-
-		// D/C pin
-		if (_DCPin >= 0) {
-			GPIO::setMode(_DCPin, GPIO::PinMode::output);
-			GPIO::write(_DCPin, false);
-		}
 	}
 
 	SPIDevice& SPIDisplayInterface::getSPIDevice() {
 		return _SPIDevice;
 	}
 
-	int8_t SPIDisplayInterface::getDCPin() const {
-		return _DCPin;
-	}
-
-	bool SPIDisplayInterface::awaitWriting() {
-		return _SPIDevice.waitAllAsync();
+	bool SPIDisplayInterface::waitAll() {
+		return _SPIDevice.waitAll();
 	}
 
 	bool SPIDisplayInterface::write(const uint8_t data) {
-		return _SPIDevice.writeAsync(data);
+		return _SPIDevice.write(data);
 	}
 
 	bool SPIDisplayInterface::write(const std::span<const uint8_t> data) {
-		return _SPIDevice.writeAsync(data);
+		return _SPIDevice.write(data);
 	}
 
 	bool SPIDisplayInterface::writeCommand(const uint8_t command) {
-		_SPIDevice.waitAllAsync();
-
-		setDCPinState(false);
-		const auto result = _SPIDevice.write(command);
-		setDCPinState(true);
-
-		return result;
-	}
-
-	void SPIDisplayInterface::setDCPinState(const bool state) const {
-		GPIO::write(_DCPin, state);
+		return _SPIDevice.writeCommand(command);
 	}
 }
 

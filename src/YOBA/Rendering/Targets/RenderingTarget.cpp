@@ -18,7 +18,7 @@ namespace YOBA {
 		updateSizeFromRotation();
 	}
 
-	void RenderingTarget::awaitPreviousFlush() {
+	void RenderingTarget::waitForPixelWriting() {
 
 	}
 

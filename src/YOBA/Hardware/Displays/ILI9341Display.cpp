@@ -11,14 +11,14 @@ namespace YOBA {
 	void ILI9341Display::setup(
 		DisplayInterface* displayInterface,
 
-		const Size& size,
+		const Size& nativeSize,
 		const Rotation rotation,
 		const ColorModel colorModel
 	) {
 		Display::setup(
 			displayInterface,
 
-			size,
+			nativeSize,
 			rotation,
 			colorModel,
 			PixelOrder::YNormalXNormal
@@ -238,7 +238,7 @@ namespace YOBA {
 		_interface->write(data);
 	}
 
-	void ILI9341Display::flush(const Rectangle& bounds, const std::span<uint8_t> frameBuffer) {
+	void ILI9341Display::writePixels(const Rectangle& bounds, const std::span<uint8_t> pixels) {
 		uint8_t data[4];
 
 //		ESP_LOGI("ILI", "Bounds: %ld x %ld x %d x %d", bounds.getX(), bounds.getY(), bounds.getWidth(), bounds.getHeight());
@@ -261,7 +261,7 @@ namespace YOBA {
 
 		// Memory write
 		_interface->writeCommand(0x2C);
-		_interface->write(frameBuffer);
+		_interface->write(pixels);
 	}
 
 	void ILI9341Display::turnOff() {

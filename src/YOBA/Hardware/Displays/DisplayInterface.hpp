@@ -18,7 +18,7 @@ namespace YOBA {
 			void setRSTPinState(const bool state) const;
 			void toggleRSTPin(uint32_t delayAfterLowMs, uint32_t delayAfterHighMs) const;
 
-			virtual bool awaitWriting() = 0;
+			virtual bool waitAll() = 0;
 			virtual bool write(const uint8_t data) = 0;
 			virtual bool write(const std::span<const uint8_t> data) = 0;
 			virtual bool writeCommand(const uint8_t command) = 0;

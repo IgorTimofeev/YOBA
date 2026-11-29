@@ -18,7 +18,7 @@ namespace YOBA {
 		public:
 			void setup(DisplayInterface* displayInterface);
 
-			void flush(const Rectangle& bounds, const std::span<uint8_t> frameBuffer) override;
+			void writePixels(const Rectangle& bounds, const std::span<uint8_t> pixels) override;
 			void setContrast(uint8_t value) override;
 			void setInverted(bool value) override;
 

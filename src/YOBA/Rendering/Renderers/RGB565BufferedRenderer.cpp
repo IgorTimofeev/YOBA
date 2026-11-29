@@ -9,15 +9,17 @@ namespace YOBA {
 	}
 
 	void RGB565BufferedRenderer::flush() {
-		_target->awaitPreviousFlush();
-				
+		// Waiting for all async writing to complete (it not yet)
+		_target->waitForPixelWriting();
+
+		// Flushing frame buffer chunk-by-chunk onto target
 		const auto& size = _target->getSize();
 
 		auto chunkPtr = _frameBuffer;
 		const size_t chunkLength = size.getWidth() * _flushingChunkHeight * 2;
 
 		for (uint16_t y = 0; y < size.getHeight(); y += _flushingChunkHeight) {
-			_target->flush(
+			_target->writePixels(
 				Rectangle(0, y, size.getWidth(), _flushingChunkHeight),
 				{ chunkPtr, chunkLength }
 			);
@@ -25,6 +27,7 @@ namespace YOBA {
 			chunkPtr += chunkLength;
 		}
 
+		// Next writing will be on
 		swapFrameBuffers();
 	}
 

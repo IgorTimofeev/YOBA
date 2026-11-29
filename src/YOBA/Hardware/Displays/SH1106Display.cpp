@@ -57,14 +57,14 @@ namespace YOBA {
 		_interface->writeCommand(static_cast<uint8_t>(Command::displayOn));
 	}
 
-	void SH1106Display::flush(const Rectangle& bounds, const std::span<uint8_t> frameBuffer) {
+	void SH1106Display::writePixels(const Rectangle& bounds, const std::span<uint8_t> pixels) {
 		for (uint8_t page = 0; page < _pageCount; page++) {
 			_interface->writeCommand(static_cast<uint8_t>(Command::setPageAddress) | page);
 			_interface->writeCommand(static_cast<uint8_t>(Command::setColumnAddressLow) | 0);
 			_interface->writeCommand(static_cast<uint8_t>(Command::setColumnAddressHigh) | 0);
 
 			// Pixels
-			_interface->write({ frameBuffer.data() + page * getSize().getWidth(), getSize().getWidth() });
+			_interface->write({ pixels.data() + page * getSize().getWidth(), getSize().getWidth() });
 		}
 	}
 

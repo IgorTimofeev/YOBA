@@ -10,12 +10,18 @@ namespace YOBA {
 		_useDoubleBuffering = useDoubleBuffering;
 	}
 
+	uint8_t BufferedRenderer::getFrameBufferCount() const {
+		return _frameBufferCount;
+	}
+
 	uint8_t** BufferedRenderer::getFrameBuffers() {
 		return _frameBuffers;
 	}
 
 	void BufferedRenderer::reallocateFrameBuffers() {
 		if (_useDoubleBuffering) {
+			_frameBufferCount = 2;
+
 			Memory::reallocate(
 				_frameBuffers[0],
 				_frameBufferLength,
@@ -27,20 +33,20 @@ namespace YOBA {
 				_frameBufferLength,
 				_usePSRAM
 			);
-
-			_frameBuffer = _frameBuffers[0];
 		}
 		else {
+			_frameBufferCount = 1;
+
 			Memory::reallocate(
-				_frameBuffer,
+				_frameBuffers[0],
 				_frameBufferLength,
 				_usePSRAM
 			);
 
-			// Just in case
-			_frameBuffers[0] = _frameBuffer;
 			_frameBuffers[1] = nullptr;
 		}
+
+		_frameBuffer = _frameBuffers[0];
 	}
 
 	void BufferedRenderer::swapFrameBuffers() {

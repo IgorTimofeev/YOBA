@@ -5,7 +5,7 @@
 
 namespace YOBA {
 	void ARGBBufferedRenderer::flush() {
-		_target->flush(
+		_target->writePixels(
 			Rectangle(getTarget()->getSize()),
 			{ _frameBuffer, _frameBufferLength }
 		);

@@ -6,7 +6,7 @@ namespace YOBA {
 	}
 
 	void MonochromeBufferedRenderer::flush() {
-		getTarget()->flush(
+		getTarget()->writePixels(
 			Rectangle(getTarget()->getSize()),
 			{ getFrameBuffer(), getFrameBufferLength() }
 		);

@@ -38,7 +38,7 @@ namespace YOBA {
 					}
 
 					// Writing pixel buffer on target
-					getTarget()->flush(
+					getTarget()->writePixels(
 						Rectangle(0, y, size.getWidth(), _flushingChunkHeight),
 						{ _frameBuffer, _frameBufferLength }
 					);
@@ -64,7 +64,7 @@ namespace YOBA {
 					}
 
 					// Writing pixel buffer on target
-					getTarget()->flush(
+					getTarget()->writePixels(
 						Rectangle(0, y, size.getWidth(), _flushingChunkHeight),
 						{ _frameBuffer, _frameBufferLength }
 					);

@@ -11,14 +11,14 @@ namespace YOBA {
 	void ST7789Display::setup(
 		DisplayInterface* displayInterface,
 
-		const Size& size,
+		const Size& nativeSize,
 		const Rotation rotation,
 		const ColorModel colorModel
 	) {
 		Display::setup(
 			displayInterface,
 
-			size,
+			nativeSize,
 			rotation,
 			colorModel,
 			PixelOrder::YNormalXNormal
@@ -184,11 +184,11 @@ namespace YOBA {
 		_interface->write(data);
 	}
 
-	void ST7789Display::awaitPreviousFlush() {
-
+	void ST7789Display::waitForPixelWriting() {
+		_interface->waitAll();
 	}
 
-	void ST7789Display::flush(const Rectangle& bounds, const std::span<uint8_t> frameBuffer) {
+	void ST7789Display::writePixels(const Rectangle& bounds, const std::span<uint8_t> pixels) {
 		uint8_t data[4];
 
 		// Column address set
@@ -209,7 +209,7 @@ namespace YOBA {
 
 		// Memory write
 		_interface->writeCommand(0x2C);
-		_interface->write(frameBuffer);
+		_interface->write(pixels);
 	}
 
 	void ST7789Display::turnOff() const {
