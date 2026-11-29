@@ -6,7 +6,7 @@ namespace YOBA {
 
 	}
 
-	size_t Indexed8Renderer::computePixelBufferLength() const {
+	size_t Indexed8Renderer::computeFrameBufferLength() const {
 		return
 			getTarget()->getSize().getWidth()
 			* _flushingChunkHeight
@@ -22,18 +22,18 @@ namespace YOBA {
 			case ColorModel::RGB565: {
 				const auto& size = getTarget()->getSize();
 
-				const uint16_t* transactionBufferEndPtr = reinterpret_cast<uint16_t*>(_frameBuffer + _frameBufferLength);
+				const uint16_t* chunkEndPtr = reinterpret_cast<uint16_t*>(_frameBuffer + _frameBufferLength);
 
 				const uint16_t* palettePtr = reinterpret_cast<uint16_t*>(getPalette());
 				const uint8_t* paletteIndicesBufferPtr = _paletteIndicesBuffer;
 
 				for (uint16_t y = 0; y < size.getHeight(); y += _flushingChunkHeight) {
-					auto transactionBufferPtr = reinterpret_cast<uint16_t*>(_frameBuffer);
+					auto chunkPtr = reinterpret_cast<uint16_t*>(_frameBuffer);
 
 					// Taking indices from palette, converting them to color & copying to pixel buffer
-					while (transactionBufferPtr < transactionBufferEndPtr) {
-						*transactionBufferPtr = palettePtr[*paletteIndicesBufferPtr];
-						transactionBufferPtr++;
+					while (chunkPtr < chunkEndPtr) {
+						*chunkPtr = palettePtr[*paletteIndicesBufferPtr];
+						chunkPtr++;
 						paletteIndicesBufferPtr++;
 					}
 
@@ -50,18 +50,17 @@ namespace YOBA {
 			case ColorModel::RGB666: {
 				const auto& size = getTarget()->getSize();
 
-				const uint8_t* pixelBufferEndPtr = _frameBuffer + _frameBufferLength;
-
+				const uint8_t* chunkEndPtr = _frameBuffer + _frameBufferLength;
 				const uint8_t* paletteIndicesBufferPtr = _paletteIndicesBuffer;
 
 				for (uint16_t y = 0; y < size.getHeight(); y += _flushingChunkHeight) {
-					auto pixelBufferPtr = _frameBuffer;
+					auto chunkPtr = _frameBuffer;
 
 					// Taking indices from palette, converting them to color & copying to pixel buffer
-					while (pixelBufferPtr < pixelBufferEndPtr) {
-						std::memcpy(pixelBufferPtr, getPalette() + *paletteIndicesBufferPtr, 3);
+					while (chunkPtr < chunkEndPtr) {
+						std::memcpy(chunkPtr, getPalette() + *paletteIndicesBufferPtr, 3);
 						paletteIndicesBufferPtr++;
-						pixelBufferPtr += 3;
+						chunkPtr += 3;
 					}
 
 					// Writing pixel buffer on target

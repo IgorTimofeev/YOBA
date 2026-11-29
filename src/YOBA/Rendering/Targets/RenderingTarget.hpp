@@ -39,13 +39,13 @@ namespace YOBA {
 			virtual ~RenderingTarget() = default;
 
 			void setup(
-				const Size& defaultSize,
+				const Size& nativeSize,
 				Rotation rotation,
 				ColorModel colorModel,
 				PixelOrder pixelOrder
 			);
 
-			virtual void flush(const Rectangle& bounds, const std::span<uint8_t> pixelBuffer) = 0;
+			virtual void flush(const Rectangle& bounds, const std::span<uint8_t> frameBuffer) = 0;
 
 			PixelOrder getPixelOrder() const;
 			ColorModel getColorModel() const;
@@ -64,17 +64,17 @@ namespace YOBA {
 			bool operator!=(const RenderingTarget& rhs) const;
 
 		protected:
-			virtual void onDefaultSizeChanged();
-			virtual void onRotationChanged();
-
-		private:
-			Size _defaultSize {};
+			Size _nativeSize {};
 			Size _size {};
 			Rotation _rotation = Rotation::none;
 			ColorModel _colorModel = ColorModel::RGB565;
 			PixelOrder _pixelOrder = PixelOrder::XNormalYNormal;
 			Renderer* _renderer = nullptr;
 
+			virtual void onDefaultSizeChanged();
+			virtual void onRotationChanged();
+
+		private:
 			void updateSizeFromRotation();
 	};
 }

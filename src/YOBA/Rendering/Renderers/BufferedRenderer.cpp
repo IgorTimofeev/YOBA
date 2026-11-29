@@ -15,8 +15,6 @@ namespace YOBA {
 	}
 
 	void BufferedRenderer::reallocateFrameBuffers() {
-		_frameBufferLength = computePixelBufferLength();
-
 		if (_useDoubleBuffering) {
 			Memory::reallocate(
 				_frameBuffers[0],
@@ -54,9 +52,10 @@ namespace YOBA {
 	void BufferedRenderer::updateFromTarget() {
 		Renderer::updateFromTarget();
 
-		reallocateFrameBuffers();
-
 		_flushingChunkHeight = computeFlushingChunkHeight();
+		_frameBufferLength = computeFrameBufferLength();
+
+		reallocateFrameBuffers();
 	}
 
 	uint8_t* BufferedRenderer::getFrameBuffer() const {

@@ -17,7 +17,7 @@ namespace YOBA {
 	class ST7565Display : public Display, public ContrastDisplay, public InvertibleDisplay {
 		public:
 			void setup(DisplayInterface* displayInterface);
-			void flush(const Rectangle& bounds, const std::span<uint8_t> pixelBuffer) override;
+			void flush(const Rectangle& bounds, const std::span<uint8_t> frameBuffer) override;
 			void setContrast(uint8_t value) override;
 			void setInverted(bool value) override;
 

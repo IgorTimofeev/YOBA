@@ -14,7 +14,7 @@ namespace YOBA {
 			void setOpenComputersPaletteColors();
 
 		protected:
-			size_t computePixelBufferLength() const override;
+			size_t computeFrameBufferLength() const override;
 			size_t computePaletteIndicesBufferLength() const override;
 
 			inline void clearNative(const Color* color) override;

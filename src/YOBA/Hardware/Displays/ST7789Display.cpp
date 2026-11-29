@@ -184,16 +184,16 @@ namespace YOBA {
 		_interface->write(data);
 	}
 
-	void ST7789Display::flush(const Rectangle& bounds, const std::span<uint8_t> pixelBuffer) {
+	void ST7789Display::flush(const Rectangle& bounds, const std::span<uint8_t> frameBuffer) {
 		uint8_t data[4];
 
-		// Column Address Set
-		data[0] = bounds.getX() >> 8; //Start Col High
-		data[1] = bounds.getX() & 0xff; //Start Col Low
-		data[2] = bounds.getX2() >> 8; //End Col High
-		data[3] = bounds.getX2() & 0xff; //End Col Low
+		// Column address set
+		data[0] = bounds.getX() >> 8; // Start col High
+		data[1] = bounds.getX() & 0xff; // Start col Low
+		data[2] = bounds.getX2() >> 8; // End col High
+		data[3] = bounds.getX2() & 0xff; //End col Low
 		_interface->writeCommand(0x2A);
-		_interface->write({ data, 4});
+		_interface->write({ data, 4 });
 
 		// Page address set
 		data[0] = bounds.getY() >> 8; //Start page high
@@ -201,11 +201,11 @@ namespace YOBA {
 		data[2] = bounds.getY2() >> 8; // End page high
 		data[3] = bounds.getY2() & 0xff; // End page low
 		_interface->writeCommand(0x2B);
-		_interface->write({ data, 4});
+		_interface->write({ data, 4 });
 
 		// Memory write
 		_interface->writeCommand(0x2C);
-		_interface->write(pixelBuffer);
+		_interface->write(frameBuffer);
 	}
 
 	void ST7789Display::turnOff() const {

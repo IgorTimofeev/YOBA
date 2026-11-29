@@ -1,7 +1,7 @@
 #include <YOBA/Rendering/Renderers/MonochromeBufferedRenderer.hpp>
 
 namespace YOBA {
-	size_t MonochromeBufferedRenderer::computePixelBufferLength() const {
+	size_t MonochromeBufferedRenderer::computeFrameBufferLength() const {
 		return getTarget()->getSize().getSquare() / 8;
 	}
 

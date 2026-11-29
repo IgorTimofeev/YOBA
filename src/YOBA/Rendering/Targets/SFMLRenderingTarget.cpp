@@ -32,7 +32,7 @@ namespace YOBA {
 		_sprite.setScale(sf::Vector2f(value, value));
 	}
 
-	void SFMLRenderingTarget::flush(const Rectangle& bounds, const std::span<uint8_t> pixelBuffer) {
+	void SFMLRenderingTarget::flush(const Rectangle& bounds, const std::span<uint8_t> frameBuffer) {
 		_renderTexture.display();
 		_sprite.setTexture(_renderTexture.getTexture(), true);
 	}

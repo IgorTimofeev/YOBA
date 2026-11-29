@@ -4,13 +4,13 @@
 
 namespace YOBA {
 	void RenderingTarget::setup(
-		const Size& defaultSize,
+		const Size& nativeSize,
 		const Rotation rotation,
 		const ColorModel colorModel,
 		const PixelOrder pixelOrder
 	) {
-		_defaultSize = defaultSize;
-		_size = defaultSize;
+		_nativeSize = nativeSize;
+		_size = nativeSize;
 		_rotation = rotation;
 		_colorModel = colorModel;
 		_pixelOrder = pixelOrder;
@@ -31,10 +31,10 @@ namespace YOBA {
 	}
 
 	void RenderingTarget::setDefaultSize(const Size& size) {
-		if (size == _defaultSize)
+		if (size == _nativeSize)
 			return;
 
-		_defaultSize = size;
+		_nativeSize = size;
 
 		updateSizeFromRotation();
 
@@ -86,13 +86,13 @@ namespace YOBA {
 		switch (_rotation) {
 			case Rotation::none:
 			case Rotation::clockwise180:
-				_size = _defaultSize;
+				_size = _nativeSize;
 				break;
 
 			case Rotation::clockwise90:
 			case Rotation::clockwise270:
-				_size.setWidth(_defaultSize.getHeight());
-				_size.setHeight(_defaultSize.getWidth());
+				_size.setWidth(_nativeSize.getHeight());
+				_size.setHeight(_nativeSize.getWidth());
 				break;
 		}
 	}
@@ -112,7 +112,7 @@ namespace YOBA {
 	bool RenderingTarget::operator==(const RenderingTarget& rhs) const {
 		return
 			_rotation == rhs._rotation
-			&& _defaultSize == rhs._defaultSize
+			&& _nativeSize == rhs._nativeSize
 			&& _colorModel == rhs._colorModel
 			&& _pixelOrder == rhs._pixelOrder;
 	}

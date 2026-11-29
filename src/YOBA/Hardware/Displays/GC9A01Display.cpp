@@ -330,7 +330,7 @@ namespace YOBA {
 		_interface->write(data);
 	}
 
-	void GC9A01Display::flush(const Rectangle& bounds, const std::span<uint8_t> pixelBuffer) {
+	void GC9A01Display::flush(const Rectangle& bounds, const std::span<uint8_t> frameBuffer) {
 		uint8_t data[4];
 
 		_interface->writeCommand(COL_ADDR_SET);
@@ -349,7 +349,7 @@ namespace YOBA {
 
 		// Memory write
 		_interface->writeCommand(MEM_WR);
-		_interface->write(pixelBuffer);
+		_interface->write(frameBuffer);
 	}
 
 	void GC9A01Display::turnOn() {

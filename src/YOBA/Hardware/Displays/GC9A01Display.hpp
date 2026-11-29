@@ -23,7 +23,7 @@ namespace YOBA {
 			);
 
 			void writeMADCTLCommand();
-			void flush(const Rectangle& bounds, const std::span<uint8_t> pixelBuffer) override;
+			void flush(const Rectangle& bounds, const std::span<uint8_t> frameBuffer) override;
 			void turnOn();
 			void turnOff();
 

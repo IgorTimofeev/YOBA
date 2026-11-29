@@ -34,7 +34,7 @@ namespace YOBA {
 
 			uint16_t _flushingChunkHeight = 0;
 
-			virtual size_t computePixelBufferLength() const = 0;
+			virtual size_t computeFrameBufferLength() const = 0;
 			void updateFromTarget() override;
 			void reallocateFrameBuffers();
 			void swapFrameBuffers();
