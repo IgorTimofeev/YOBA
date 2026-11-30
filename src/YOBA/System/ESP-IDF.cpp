@@ -176,15 +176,18 @@ namespace YOBA {
 		transaction.length = data.size() * 8;
 		transaction.user = reinterpret_cast<void*>(-1);
 
+		// Tiny transaction scan be transferred much faster via txdata & polling mode
 		if (data.size() <= std::size(transaction.tx_data)) {
 			std::memcpy(transaction.tx_data, data.data(), data.size());
 			transaction.flags = SPI_TRANS_USE_TXDATA;
+
+			return ESP_ERROR_CHECK_WITHOUT_ABORT(spi_device_polling_transmit(_deviceHandle, &transaction)) == ESP_OK;
 		}
 		else {
 			transaction.tx_buffer = data.data();
-		}
 
-		return ESP_ERROR_CHECK_WITHOUT_ABORT(spi_device_transmit(_deviceHandle, &transaction)) == ESP_OK;
+			return ESP_ERROR_CHECK_WITHOUT_ABORT(spi_device_transmit(_deviceHandle, &transaction)) == ESP_OK;
+		}
 	}
 
 	bool SPIDevice::writeCommand(const uint8_t command) const {

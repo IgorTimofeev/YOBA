@@ -30,10 +30,10 @@ namespace YOBA {
 
 		uint8_t data[14];
 
-		_interface->writeCommand(ST7789_SLPOUT);   // Sleep out
+		_interface->writeCommand(COMMAND_SLPOUT);   // Sleep out
 		Timer::delayMs(10);
 
-		_interface->writeCommand(ST7789_NORON);    // Normal display mode on
+		_interface->writeCommand(COMMAND_NORON);    // Normal display mode on
 
 		//------------------------------ Display and color format --------------------------------
 
@@ -47,10 +47,10 @@ namespace YOBA {
 
 		data[0] = 0x00;
 		data[1] = 0xE0; // 5 to 6-bit conversion: r0 = r5, b0 = b5
-		_interface->writeCommand(ST7789_RAMCTRL);
+		_interface->writeCommand(COMMAND_RAMCTRL);
 		_interface->write({ data, 2 });
 
-		_interface->writeCommand(ST7789_COLMOD);
+		_interface->writeCommand(COMMAND_COLMOD);
 		_interface->write(0x55);
 
 		// Timer::delayMs(10);
@@ -62,40 +62,40 @@ namespace YOBA {
 		data[2] = 0x00;
 		data[3] = 0x33;
 		data[4] = 0x33;
-		_interface->writeCommand(ST7789_PORCTRL);
+		_interface->writeCommand(COMMAND_PORCTRL);
 		_interface->write({ data, 5 });
 
 		// Voltages: VGH / VGL
-		_interface->writeCommand(ST7789_GCTRL);
+		_interface->writeCommand(COMMAND_GCTRL);
 		_interface->write(0x35);
 
 		//-------------------------------- Power --------------------------------
 
 		// JLX240 display datasheet
-		_interface->writeCommand(ST7789_VCOMS);
+		_interface->writeCommand(COMMAND_VCOMS);
 		_interface->write(0x28);
 
-		_interface->writeCommand(ST7789_LCMCTRL);
+		_interface->writeCommand(COMMAND_LCMCTRL);
 		_interface->write(0x0C);
 
 		data[0] = 0x01;
 		data[1] = 0xFF;
-		_interface->writeCommand(ST7789_VDVVRHEN);
+		_interface->writeCommand(COMMAND_VDVVRHEN);
 		_interface->write({ data, 2 });
 
-		// voltage VRHS
-		_interface->writeCommand(ST7789_VRHS);
+		// Voltage VRHS
+		_interface->writeCommand(COMMAND_VRHS);
 		_interface->write(0x10);
 
-		_interface->writeCommand(ST7789_VDVSET);
+		_interface->writeCommand(COMMAND_VDVSET);
 		_interface->write(0x20);
 
-		_interface->writeCommand(ST7789_FRCTR2);
+		_interface->writeCommand(COMMAND_FRCTR2);
 		_interface->write(0x0f);
 
 		data[0] = 0xa4;
 		data[1] = 0xa1;
-		_interface->writeCommand(ST7789_PWCTRL1);
+		_interface->writeCommand(COMMAND_PWCTRL1);
 		_interface->write({ data, 2 });
 
 		// -------------------------------- Gamma --------------------------------
@@ -114,7 +114,7 @@ namespace YOBA {
 		data[11] = 0x12;
 		data[12] = 0x14;
 		data[13] = 0x17;
-		_interface->writeCommand(ST7789_PVGAMCTRL);
+		_interface->writeCommand(COMMAND_PVGAMCTRL);
 		_interface->write({ data, 14 });
 
 		data[0] = 0xd0;
@@ -131,23 +131,23 @@ namespace YOBA {
 		data[11] = 0x17;
 		data[12] = 0x1b;
 		data[13] = 0x1e;
-		_interface->writeCommand(ST7789_NVGAMCTRL);
+		_interface->writeCommand(COMMAND_NVGAMCTRL);
 		_interface->write({ data, 14 });
 
-		_interface->writeCommand(ST7789_INVOFF);
+		_interface->writeCommand(COMMAND_INVOFF);
 
 		data[0] = 0x00;
 		data[1] = 0x00;
 		data[2] = 0x00;
 		data[3] = 0xEF;
-		_interface->writeCommand(ST7789_CASET);
+		_interface->writeCommand(COMMAND_CASET);
 		_interface->write({ data, 4 });
 
 		data[0] = 0x00;
 		data[1] = 0x00;
 		data[2] = 0x01;
 		data[3] = 0x3F;
-		_interface->writeCommand(ST7789_RASET);
+		_interface->writeCommand(COMMAND_RASET);
 		_interface->write({ data, 4 });
 	}
 
@@ -158,29 +158,29 @@ namespace YOBA {
 	}
 
 	void ST7789Display::writeMADCTLCommand() const {
-		uint8_t data = MADCTL_BGR;
+		uint8_t data = COMMAND_MADCTL_BGR;
 
 		switch (getRotation()) {
 			case Rotation::none:
 				break;
 
 			case Rotation::clockwise90:
-				data |= MADCTL_MX | MADCTL_MY | MADCTL_MV;
+				data |= COMMAND_MADCTL_MX | COMMAND_MADCTL_MY | COMMAND_MADCTL_MV;
 				break;
 
 			case Rotation::clockwise180:
-				data |= MADCTL_MY;
+				data |= COMMAND_MADCTL_MY;
 				break;
 
 			case Rotation::clockwise270:
-				data |= MADCTL_MV;
+				data |= COMMAND_MADCTL_MV;
 				break;
 
 			default:
 				break;
 		}
 
-		_interface->writeCommand(MADCTL);
+		_interface->writeCommand(COMMAND_MADCTL);
 		_interface->write(data);
 	}
 
@@ -209,11 +209,11 @@ namespace YOBA {
 	}
 
 	void ST7789Display::turnOff() const {
-		_interface->writeCommand(ST7789_DISPOFF);
+		_interface->writeCommand(COMMAND_DISPOFF);
 	}
 
 	void ST7789Display::turnOn() const {
-		_interface->writeCommand(ST7789_DISPON);
+		_interface->writeCommand(COMMAND_DISPON);
 	}
 }
 
