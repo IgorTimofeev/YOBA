@@ -45,9 +45,18 @@ namespace YOBA {
 			return;
 		}
 
-		// Calculus-schmalculus
-		const size_t chunkCount = Math::divideCeiling(pixelData.size(), getMaxTransferSize());
-		const auto chunkHeight = bounds.getHeight() / chunkCount;
+		// How many chunks required to process entire pixel buffer (rounded up)
+		size_t chunkCount = Math::divideCeiling(pixelData.size(), getMaxTransferSize());
+
+		// Chunk height in pixels (rounded down)
+		const size_t chunkHeight = bounds.getHeight() / chunkCount;
+
+		// How many chunks of this height required to cover entire display (rounded down)
+		// We need this shit for cases when maxTransferSize have some weird values like 4092, 31341 or so
+		// I.e. when we can't simply divide pixelDataSize by maxTransferSize and get some reasonable results
+		chunkCount = Math::divideCeiling(static_cast<size_t>(bounds.getHeight()), chunkHeight);
+
+		// How thicc the single chunk is
 		const size_t chunkSize = bounds.getWidth() * chunkHeight * Color::getBytesPerModel(display->getColorModel());
 
 		auto chunkPtr = pixelData.data();
@@ -69,12 +78,14 @@ namespace YOBA {
 		}
 
 		// Writing last chunk
-		const auto dataEndPtr = pixelData.data() + pixelData.size() - 1;
+		const auto pixelDataEndPtr = pixelData.data() + pixelData.size() - 1;
 
-		if (chunkPtr <= dataEndPtr) {
+		if (chunkPtr <= pixelDataEndPtr) {
+			// ESP_LOGI("YOBA", "chunkY: %d, chunkPtr: %p, pixelDataEndPtr: %p, pizda diff: %d", chunkY, chunkPtr, pixelDataEndPtr, (pixelDataEndPtr - chunkPtr));
+
 			chunkWriter(
 				Rectangle(0, chunkY, bounds.getWidth(), bounds.getHeight() - chunkY),
-				{ chunkPtr, static_cast<size_t>(dataEndPtr - chunkPtr + 1) }
+				{ chunkPtr, static_cast<size_t>(pixelDataEndPtr - chunkPtr + 1) }
 			);
 		}
 	}

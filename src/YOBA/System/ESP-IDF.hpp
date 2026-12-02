@@ -19,6 +19,7 @@
 #include <driver/i2c_master.h>
 
 #include <esp_attr.h>
+#include <esp_log.h>
 
 namespace YOBA {
 	class Timer {

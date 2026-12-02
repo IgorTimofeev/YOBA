@@ -110,12 +110,12 @@ namespace YOBA {
 
 		// Bus
 		spi_bus_config_t busConfig {};
-		busConfig.mosi_io_num = static_cast<int>(_MOSIPin);
-		busConfig.miso_io_num = -1;
-		busConfig.sclk_io_num = static_cast<int>(_SCKPin);
-		busConfig.quadwp_io_num = -1;
-		busConfig.quadhd_io_num = -1;
-		busConfig.max_transfer_sz = 0xFFFF;
+		busConfig.mosi_io_num = _MOSIPin;
+		busConfig.miso_io_num = GPIO_NUM_NC;
+		busConfig.sclk_io_num = _SCKPin;
+		busConfig.quadwp_io_num = GPIO_NUM_NC;
+		busConfig.quadhd_io_num = GPIO_NUM_NC;
+		busConfig.max_transfer_sz = 4092;
 
 		// May be already initialized
 		const auto result = spi_bus_initialize(static_cast<spi_host_device_t>(busIndex), &busConfig, SPI_DMA_CH_AUTO);
@@ -127,8 +127,8 @@ namespace YOBA {
 		// Interface
 		spi_device_interface_config_t interfaceConfig {};
 		interfaceConfig.mode = mode;
-		interfaceConfig.clock_speed_hz = static_cast<int>(_frequencyHz);
-		interfaceConfig.spics_io_num = static_cast<int>(_SSPin);
+		interfaceConfig.clock_speed_hz = _frequencyHz;
+		interfaceConfig.spics_io_num = _SSPin;
 		interfaceConfig.flags = SPI_DEVICE_NO_DUMMY;
 		interfaceConfig.queue_size = 1;
 
