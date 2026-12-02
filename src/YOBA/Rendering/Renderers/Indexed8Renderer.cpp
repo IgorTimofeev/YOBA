@@ -6,15 +6,8 @@ namespace YOBA {
 
 	}
 
-	size_t Indexed8Renderer::computeFrameBufferLength() const {
-		return
-			getTarget()->getSize().getWidth()
-			* _flushingChunkHeight
-			* Color::getBytesPerModel(getTarget()->getColorModel());
-	}
-
-	size_t Indexed8Renderer::computePaletteIndicesBufferLength() const {
-		return getTarget()->getSize().getSquare();
+	void Indexed8Renderer::computePaletteIndicesBufferLength() {
+		_paletteIndicesBufferLength = getTarget()->getSize().getSquare();
 	}
 
 	void Indexed8Renderer::flush() {
@@ -27,7 +20,7 @@ namespace YOBA {
 				const uint16_t* palettePtr = reinterpret_cast<uint16_t*>(getPalette());
 				const uint8_t* paletteIndicesBufferPtr = _paletteIndicesBuffer;
 
-				for (uint16_t y = 0; y < size.getHeight(); y += _flushingChunkHeight) {
+				for (uint16_t y = 0; y < size.getHeight(); y += _frameBufferHeight) {
 					auto chunkPtr = reinterpret_cast<uint16_t*>(_frameBuffer);
 
 					// Taking indices from palette, converting them to color & copying to pixel buffer
@@ -38,8 +31,8 @@ namespace YOBA {
 					}
 
 					// Writing pixel buffer on target
-					getTarget()->writePixels(
-						Rectangle(0, y, size.getWidth(), _flushingChunkHeight),
+					getTarget()->flush(
+						Rectangle(0, y, size.getWidth(), _frameBufferHeight),
 						{ _frameBuffer, _frameBufferLength }
 					);
 				}
@@ -53,7 +46,7 @@ namespace YOBA {
 				const uint8_t* chunkEndPtr = _frameBuffer + _frameBufferLength;
 				const uint8_t* paletteIndicesBufferPtr = _paletteIndicesBuffer;
 
-				for (uint16_t y = 0; y < size.getHeight(); y += _flushingChunkHeight) {
+				for (uint16_t y = 0; y < size.getHeight(); y += _frameBufferHeight) {
 					auto chunkPtr = _frameBuffer;
 
 					// Taking indices from palette, converting them to color & copying to pixel buffer
@@ -64,8 +57,8 @@ namespace YOBA {
 					}
 
 					// Writing pixel buffer on target
-					getTarget()->writePixels(
-						Rectangle(0, y, size.getWidth(), _flushingChunkHeight),
+					getTarget()->flush(
+						Rectangle(0, y, size.getWidth(), _frameBufferHeight),
 						{ _frameBuffer, _frameBufferLength }
 					);
 				}

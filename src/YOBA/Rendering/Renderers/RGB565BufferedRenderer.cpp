@@ -4,25 +4,15 @@
 #include <YOBA/Core/Rectangle.hpp>
 
 namespace YOBA {
-	size_t RGB565BufferedRenderer::computeFrameBufferLength() const {
-		return _target->getSize().getSquare() * 2;
+	void RGB565BufferedRenderer::computeFrameBufferLength() {
+		_frameBufferLength = _target->getSize().getSquare() * 2;
 	}
 
 	void RGB565BufferedRenderer::flush() {
-		// Flushing frame buffer chunk-by-chunk onto target
-		const auto& size = _target->getSize();
-
-		auto chunkPtr = _frameBuffer;
-		const size_t chunkLength = size.getWidth() * _flushingChunkHeight * 2;
-
-		for (uint16_t y = 0; y < size.getHeight(); y += _flushingChunkHeight) {
-			_target->writePixels(
-				Rectangle(0, y, size.getWidth(), _flushingChunkHeight),
-				{ chunkPtr, chunkLength }
-			);
-
-			chunkPtr += chunkLength;
-		}
+		_target->flush(
+			Rectangle(_target->getSize()),
+			{ _frameBuffer, _frameBufferLength }
+		);
 	}
 
 	void RGB565BufferedRenderer::clearNative(const Color* color) {

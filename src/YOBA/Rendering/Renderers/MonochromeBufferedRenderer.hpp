@@ -11,7 +11,7 @@ namespace YOBA {
 			void flush() override;
 
 		protected:
-			size_t computeFrameBufferLength() const override;
+			void computeFrameBufferLength() override;
 			inline void clearNative(const Color* color) override;
 			inline void setPixelNative(const Point& point, const Color* color) override;
 			inline void strokeHorizontalLineNative(const Point& point, uint16_t width, const Color* color) override;

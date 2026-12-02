@@ -11,7 +11,7 @@ namespace YOBA {
 	class Display : public virtual RenderingTarget {
 		public:
 			void setup(
-				DisplayInterface* displayInterface,
+				DisplayInterface* interface,
 
 				const Size& nativeSize,
 				const Rotation rotation,

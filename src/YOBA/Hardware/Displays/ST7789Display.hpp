@@ -19,10 +19,10 @@ namespace YOBA {
 				ColorModel colorModel = ColorModel::RGB565
 			);
 
-			void writePixels(const Rectangle& bounds, const std::span<uint8_t> pixels) override;
-
 			void turnOn() const;
 			void turnOff() const;
+
+			void flush(const Rectangle& bounds, const std::span<const uint8_t> pixelData) override;
 
 		protected:
 			void onRotationChanged() override;
@@ -56,9 +56,9 @@ namespace YOBA {
 			constexpr static uint8_t COMMAND_GAMSET = 0x26; // Gamma set
 			constexpr static uint8_t COMMAND_DISPOFF = 0x28;
 			constexpr static uint8_t COMMAND_DISPON = 0x29;
-			constexpr static uint8_t COMMAND_CASET = 0x2A;
-			constexpr static uint8_t COMMAND_RASET = 0x2B;
-			constexpr static uint8_t COMMAND_RAMWR = 0x2C;
+			constexpr static uint8_t COMMAND_CASET = 0x2A; // Column address set
+			constexpr static uint8_t COMMAND_RASET = 0x2B; // Row address set
+			constexpr static uint8_t COMMAND_RAMWR = 0x2C; // RAM write
 			constexpr static uint8_t COMMAND_RGBSET = 0x2D; // Color setting for 4096, 64K and 262K colors
 			constexpr static uint8_t COMMAND_RAMRD = 0x2E;
 

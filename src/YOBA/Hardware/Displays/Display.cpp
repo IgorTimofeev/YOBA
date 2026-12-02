@@ -6,14 +6,14 @@
 
 namespace YOBA {
 	void Display::setup(
-		DisplayInterface* displayInterface,
+		DisplayInterface* interface,
 
 		const Size& nativeSize,
 		const Rotation rotation,
 		const ColorModel colorModel,
 		const PixelOrder pixelOrder
 	) {
-		_interface = displayInterface;
+		_interface = interface;
 
 		RenderingTarget::setup(
 			nativeSize,

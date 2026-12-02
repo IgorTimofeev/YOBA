@@ -3,6 +3,7 @@
 #ifdef YOBA_SYSTEM_SPI
 
 #include <cstring>
+#include <functional>
 
 #include <YOBA/Hardware/Displays/ST7789Display.hpp>
 #include <YOBA/System.hpp>
@@ -30,10 +31,10 @@ namespace YOBA {
 
 		uint8_t data[14];
 
-		_interface->writeCommand(COMMAND_SLPOUT);   // Sleep out
+		_interface->writeCommand(COMMAND_SLPOUT); // Sleep out
 		Timer::delayMs(10);
 
-		_interface->writeCommand(COMMAND_NORON);    // Normal display mode on
+		_interface->writeCommand(COMMAND_NORON); // Normal display mode on
 
 		//------------------------------ Display and color format --------------------------------
 
@@ -57,8 +58,8 @@ namespace YOBA {
 
 		//-------------------------------- Frame rate --------------------------------
 
-		data[0] = 0x0c;
-		data[1] = 0x0c;
+		data[0] = 0x0C;
+		data[1] = 0x0C;
 		data[2] = 0x00;
 		data[3] = 0x33;
 		data[4] = 0x33;
@@ -91,10 +92,10 @@ namespace YOBA {
 		_interface->write(0x20);
 
 		_interface->writeCommand(COMMAND_FRCTR2);
-		_interface->write(0x0f);
+		_interface->write(0x0F);
 
-		data[0] = 0xa4;
-		data[1] = 0xa1;
+		data[0] = 0xA4;
+		data[1] = 0xA1;
 		_interface->writeCommand(COMMAND_PWCTRL1);
 		_interface->write({ data, 2 });
 
@@ -157,6 +158,14 @@ namespace YOBA {
 		writeMADCTLCommand();
 	}
 
+	void ST7789Display::turnOff() const {
+		_interface->writeCommand(COMMAND_DISPOFF);
+	}
+
+	void ST7789Display::turnOn() const {
+		_interface->writeCommand(COMMAND_DISPON);
+	}
+
 	void ST7789Display::writeMADCTLCommand() const {
 		uint8_t data = COMMAND_MADCTL_BGR;
 
@@ -184,36 +193,35 @@ namespace YOBA {
 		_interface->write(data);
 	}
 
-	void ST7789Display::writePixels(const Rectangle& bounds, const std::span<uint8_t> pixels) {
-		uint8_t data[4];
+	void ST7789Display::flush(const Rectangle& bounds, const std::span<const uint8_t> pixelData) {
+		_interface->flush(
+			this,
+			bounds,
+			pixelData,
+			[this](const Rectangle& chunkBounds, const std::span<const uint8_t> chunkPixelData) {
+				uint8_t data[4];
 
-		// Column address set
-		data[0] = bounds.getX() >> 8; // Start col High
-		data[1] = bounds.getX() & 0xff; // Start col Low
-		data[2] = bounds.getX2() >> 8; // End col High
-		data[3] = bounds.getX2() & 0xff; //End col Low
-		_interface->writeCommand(0x2A);
-		_interface->write({ data, 4 });
+				// Column address set
+				data[0] = chunkBounds.getX() >> 8; // Start col High
+				data[1] = chunkBounds.getX() & 0xFF; // Start col Low
+				data[2] = chunkBounds.getX2() >> 8; // End col High
+				data[3] = chunkBounds.getX2() & 0xFF; //End col Low
+				_interface->writeCommand(COMMAND_CASET);
+				_interface->write({ data, 4 });
 
-		// Page address set
-		data[0] = bounds.getY() >> 8; //Start page high
-		data[1] = bounds.getY() & 0xff; // Start page low
-		data[2] = bounds.getY2() >> 8; // End page high
-		data[3] = bounds.getY2() & 0xff; // End page low
-		_interface->writeCommand(0x2B);
-		_interface->write({ data, 4 });
+				// Page address set
+				data[0] = chunkBounds.getY() >> 8; //Start page high
+				data[1] = chunkBounds.getY() & 0xFF; // Start page low
+				data[2] = chunkBounds.getY2() >> 8; // End page high
+				data[3] = chunkBounds.getY2() & 0xFF; // End page low
+				_interface->writeCommand(COMMAND_RASET);
+				_interface->write({ data, 4 });
 
-		// Memory write
-		_interface->writeCommand(0x2C);
-		_interface->write(pixels);
-	}
-
-	void ST7789Display::turnOff() const {
-		_interface->writeCommand(COMMAND_DISPOFF);
-	}
-
-	void ST7789Display::turnOn() const {
-		_interface->writeCommand(COMMAND_DISPON);
+				// RAM write
+				_interface->writeCommand(COMMAND_RAMWR);
+				_interface->write(chunkPixelData);
+			}
+		);
 	}
 }
 

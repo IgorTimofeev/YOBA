@@ -23,7 +23,7 @@ namespace YOBA {
 			);
 
 			void setInverted(bool value) override;
-			void writePixels(const Rectangle& bounds, const std::span<uint8_t> pixels) override;
+			void flush(const Rectangle& bounds, const std::span<const uint8_t> pixelData) override;
 
 			void turnOn();
 			void turnOff();

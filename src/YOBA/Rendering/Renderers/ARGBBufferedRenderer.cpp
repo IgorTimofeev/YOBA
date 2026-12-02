@@ -5,14 +5,14 @@
 
 namespace YOBA {
 	void ARGBBufferedRenderer::flush() {
-		_target->writePixels(
+		_target->flush(
 			Rectangle(getTarget()->getSize()),
 			{ _frameBuffer, _frameBufferLength }
 		);
 	}
 
-	size_t ARGBBufferedRenderer::computeFrameBufferLength() const {
-		return getTarget()->getSize().getSquare() * 3;
+	void ARGBBufferedRenderer::computeFrameBufferLength() {
+		_frameBufferLength = getTarget()->getSize().getSquare() * 3;
 	}
 
 	void ARGBBufferedRenderer::clearNative(const Color* color) {

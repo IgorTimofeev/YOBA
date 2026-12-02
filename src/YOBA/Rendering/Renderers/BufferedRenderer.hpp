@@ -27,18 +27,13 @@ namespace YOBA {
 			int32_t getPixelIndex(const int32_t x, const int32_t y) const;
 			int32_t getPixelIndex(const Point& point) const;
 
-			uint16_t getFlushingChunkHeight() const;
-
 		protected:
 			bool _usePSRAM = false;
 
 			size_t _frameBufferLength = 0;
 			uint8_t* _frameBuffer = nullptr;
 
-			uint16_t _flushingChunkHeight = 0;
-
-			virtual size_t computeFrameBufferLength() const = 0;
-			virtual uint16_t computeFlushingChunkHeight() const;
+			virtual void computeFrameBufferLength() = 0;
 
 			void updateFromTarget() override;
 			void reallocateFrameBuffer();

@@ -44,6 +44,8 @@ namespace YOBA {
 			bool write(const std::span<const uint8_t> data) override;
 			bool writeCommand(const uint8_t command) override;
 
+			void computeMaxWriteLength();
+
 		private:
 			SPIDevice _SPIDevice {};
 

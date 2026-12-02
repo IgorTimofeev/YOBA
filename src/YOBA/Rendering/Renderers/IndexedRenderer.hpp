@@ -10,175 +10,151 @@ namespace YOBA {
 	template<typename TIndex, typename TValue>
 	class IndexedRenderer : public BufferedRenderer {
 		public:
-			explicit IndexedRenderer(TIndex paletteColorCount);
+			explicit IndexedRenderer(TIndex paletteColorCount) : _paletteColorCount(paletteColorCount) {
 
-			uint8_t* getPaletteIndicesBuffer() const;
-			size_t getPaletteIndicesBufferLength() const;
+			}
 
-			virtual TIndex getPaletteIndex(const Color* color);
+			uint8_t* getPaletteIndicesBuffer() const {
+				return _paletteIndicesBuffer;
+			}
 
-			TValue getPaletteValue(TIndex index);
-			void setPaletteValue(TIndex index, TValue value);
+			size_t getPaletteIndicesBufferLength() const {
+				return _paletteIndicesBufferLength;
+			}
 
-			void setPaletteColor(TIndex index, const RGB888Color& color);
-			void setPaletteColors(std::initializer_list<uint32_t> colors);
-			void setPaletteColors(std::initializer_list<RGB888Color> colors);
+			virtual TIndex getPaletteIndex(const Color* color) {
+				switch (color->getModel()) {
+					case ColorModel::indexed8:
+						return reinterpret_cast<const Indexed8Color*>(color)->getIndex();
 
-			TIndex getPaletteColorCount() const;
-			uint8_t* getPalette() const;
+					default:
+						return 0;
+				}
+			}
+
+			TValue getPaletteValue(TIndex index) {
+				switch (getTarget()->getColorModel()) {
+					case ColorModel::RGB565:
+						return *(reinterpret_cast<TValue*>(_paletteBuffer) + index);
+
+					case ColorModel::RGB666:
+						return *(reinterpret_cast<TValue*>(_paletteBuffer) + index);
+
+					default:
+						return 0;
+				}
+			}
+
+			void setPaletteValue(TIndex index, TValue value) {
+				switch (getTarget()->getColorModel()) {
+					case ColorModel::RGB565: {
+						reinterpret_cast<TValue*>(_paletteBuffer)[index] = value;
+						break;
+					}
+					case ColorModel::RGB666: {
+						reinterpret_cast<TValue*>(_paletteBuffer)[index] = value;
+						break;
+					}
+					default:
+						_paletteBuffer[index] = 0;
+						break;
+				}
+			}
+
+			void setPaletteColor(TIndex index, const RGB888Color& color) {
+				switch (getTarget()->getColorModel()) {
+					case ColorModel::RGB565:
+						setPaletteValue(index, color.toRGB565().getValue());
+						break;
+
+					case ColorModel::RGB666:
+						setPaletteValue(index, color.toRGB666().getValue());
+						break;
+
+					default:
+						setPaletteValue(index, 0);
+						break;
+				}
+			}
+
+			void setPaletteColors(const std::initializer_list<RGB888Color> colors) {
+				uint16_t index = 0;
+
+				for (const auto& color : colors) {
+					setPaletteColor(index, color);
+					index++;
+				}
+			}
+
+			void setPaletteColors(const std::initializer_list<uint32_t> colors) {
+				uint16_t index = 0;
+
+				for (const auto& color : colors) {
+					setPaletteColor(index, RGB888Color(color));
+					index++;
+				}
+			}
+
+			TIndex getPaletteColorCount() const {
+				return _paletteColorCount;
+			}
+
+			uint8_t* getPalette() const {
+				return _paletteBuffer;
+			}
 
 		protected:
+			size_t _frameBufferHeight = 0;
+
 			uint8_t* _paletteBuffer = nullptr;
 			TIndex _paletteColorCount;
 
 			uint8_t* _paletteIndicesBuffer = nullptr;
 			size_t _paletteIndicesBufferLength = 0;
 
-			void updateFromTarget() override;
-			virtual size_t computePaletteIndicesBufferLength() const = 0;
+			void updateFromTarget() override {
+				BufferedRenderer::updateFromTarget();
+
+				reallocatePaletteIndicesBuffer();
+				reallocatePalette();
+			}
+
+			void computeFrameBufferLength() override {
+				_frameBufferHeight = _target->getSize().getHeight() / 10;
+
+				_frameBufferLength =
+					getTarget()->getSize().getWidth()
+					* _frameBufferHeight
+					* Color::getBytesPerModel(getTarget()->getColorModel());
+			}
+
+			virtual void computePaletteIndicesBufferLength() = 0;
 
 		private:
-			void reallocatePaletteIndicesBuffer();
-			void reallocatePalette();
+			void reallocatePaletteIndicesBuffer() {
+				if (!getTarget())
+					return;
+
+				computePaletteIndicesBufferLength();
+
+				Memory::reallocate(
+					_paletteIndicesBuffer,
+					_paletteIndicesBufferLength,
+					_usePSRAM
+				);
+			}
+
+			void reallocatePalette() {
+				if (!getTarget())
+					return;
+
+				const size_t paletteBufferLength = _paletteColorCount * Color::getBytesPerModel(getTarget()->getColorModel());
+
+				Memory::reallocate(
+					_paletteBuffer,
+					paletteBufferLength,
+					_usePSRAM
+				);
+			}
 	};
-
-	template<typename TIndex, typename TValue>
-	IndexedRenderer<TIndex, TValue>::IndexedRenderer(TIndex paletteColorCount) : _paletteColorCount(paletteColorCount) {
-
-	}
-
-	template<typename TIndex, typename TValue>
-	void IndexedRenderer<TIndex, TValue>::updateFromTarget() {
-		BufferedRenderer::updateFromTarget();
-
-		reallocatePaletteIndicesBuffer();
-		reallocatePalette();
-	}
-
-	template<typename TIndex, typename TValue>
-	void IndexedRenderer<TIndex, TValue>::reallocatePaletteIndicesBuffer() {
-		if (!getTarget())
-			return;
-
-		_paletteIndicesBufferLength = computePaletteIndicesBufferLength();
-
-		Memory::reallocate(
-			_paletteIndicesBuffer,
-			_paletteIndicesBufferLength,
-			_usePSRAM
-		);
-	}
-
-	template<typename TIndex, typename TValue>
-	void IndexedRenderer<TIndex, TValue>::reallocatePalette() {
-		if (!getTarget())
-			return;
-
-		const size_t paletteBufferLength = _paletteColorCount * Color::getBytesPerModel(getTarget()->getColorModel());
-
-		Memory::reallocate(
-			_paletteBuffer,
-			paletteBufferLength,
-			_usePSRAM
-		);
-	}
-
-	template<typename TIndex, typename TValue>
-	TValue IndexedRenderer<TIndex, TValue>::getPaletteValue(TIndex index) {
-		switch (getTarget()->getColorModel()) {
-			case ColorModel::RGB565:
-				return *(reinterpret_cast<TValue*>(_paletteBuffer) + index);
-
-			case ColorModel::RGB666:
-				return *(reinterpret_cast<TValue*>(_paletteBuffer) + index);
-
-			default:
-				return 0;
-		}
-	}
-
-	template<typename TIndex, typename TValue>
-	void IndexedRenderer<TIndex, TValue>::setPaletteValue(TIndex index, TValue value) {
-		switch (getTarget()->getColorModel()) {
-			case ColorModel::RGB565: {
-				reinterpret_cast<TValue*>(_paletteBuffer)[index] = value;
-				break;
-			}
-			case ColorModel::RGB666: {
-				reinterpret_cast<TValue*>(_paletteBuffer)[index] = value;
-				break;
-			}
-			default:
-				_paletteBuffer[index] = 0;
-				break;
-		}
-	}
-
-	template<typename TIndex, typename TValue>
-	TIndex IndexedRenderer<TIndex, TValue>::getPaletteIndex(const Color* color) {
-		switch (color->getModel()) {
-			case ColorModel::indexed8:
-				return reinterpret_cast<const Indexed8Color*>(color)->getIndex();
-
-			default:
-				return 0;
-		}
-	}
-
-	template<typename TIndex, typename TValue>
-	void IndexedRenderer<TIndex, TValue>::setPaletteColor(TIndex index, const RGB888Color& color) {
-		switch (getTarget()->getColorModel()) {
-			case ColorModel::RGB565:
-				setPaletteValue(index, color.toRGB565().getValue());
-				break;
-
-			case ColorModel::RGB666:
-				setPaletteValue(index, color.toRGB666().getValue());
-				break;
-
-			default:
-				setPaletteValue(index, 0);
-				break;
-		}
-	}
-
-	template<typename TIndex, typename TValue>
-	void IndexedRenderer<TIndex, TValue>::setPaletteColors(const std::initializer_list<RGB888Color> colors) {
-		uint16_t index = 0;
-
-		for (const auto& color : colors) {
-			setPaletteColor(index, color);
-			index++;
-		}
-	}
-
-	template<typename TIndex, typename TValue>
-	void IndexedRenderer<TIndex, TValue>::setPaletteColors(const std::initializer_list<uint32_t> colors) {
-		uint16_t index = 0;
-
-		for (const auto& color : colors) {
-			setPaletteColor(index, RGB888Color(color));
-			index++;
-		}
-	}
-
-	template<typename TIndex, typename TValue>
-	TIndex IndexedRenderer<TIndex, TValue>::getPaletteColorCount() const {
-		return _paletteColorCount;
-	}
-
-	template<typename TIndex, typename TValue>
-	uint8_t* IndexedRenderer<TIndex, TValue>::getPalette() const {
-		return _paletteBuffer;
-	}
-
-	template<typename TIndex, typename TValue>
-	uint8_t* IndexedRenderer<TIndex, TValue>::getPaletteIndicesBuffer() const {
-		return _paletteIndicesBuffer;
-	}
-
-	template<typename TIndex, typename TValue>
-	size_t IndexedRenderer<TIndex, TValue>::getPaletteIndicesBufferLength() const {
-		return _paletteIndicesBufferLength;
-	}
 }

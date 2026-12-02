@@ -1,12 +1,12 @@
 #include <YOBA/Rendering/Renderers/MonochromeBufferedRenderer.hpp>
 
 namespace YOBA {
-	size_t MonochromeBufferedRenderer::computeFrameBufferLength() const {
-		return getTarget()->getSize().getSquare() / 8;
+	void MonochromeBufferedRenderer::computeFrameBufferLength() {
+		_frameBufferLength = getTarget()->getSize().getSquare() / 8;
 	}
 
 	void MonochromeBufferedRenderer::flush() {
-		getTarget()->writePixels(
+		getTarget()->flush(
 			Rectangle(getTarget()->getSize()),
 			{ getFrameBuffer(), getFrameBufferLength() }
 		);
