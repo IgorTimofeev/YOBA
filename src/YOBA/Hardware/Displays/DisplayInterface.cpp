@@ -46,7 +46,7 @@ namespace YOBA {
 		const std::span<const uint8_t> pixelData,
 		const std::function<void(const Rectangle& chunkBounds, const std::span<const uint8_t> chunkPixelData)>& chunkWriter
 	) {
-		if (_maxWriteLength == 0 || pixelData.size() <= _maxWriteLength) {
+		if (pixelData.size() <= _maxWriteLength) {
 			chunkWriter(bounds, pixelData);
 
 			return;
@@ -55,24 +55,28 @@ namespace YOBA {
 		// Calculus-schmalculus
 		const size_t chunkCount = Math::divideCeiling(pixelData.size(), _maxWriteLength);
 		const auto chunkHeight = bounds.getHeight() / chunkCount;
-		const size_t chunkLineLength = bounds.getWidth() * Color::getBytesPerModel(display->getColorModel());
-		const size_t chunkLength = chunkHeight * chunkLineLength;
+		const size_t chunkLineSize = bounds.getWidth() * Color::getBytesPerModel(display->getColorModel());
+		const size_t chunkSize = chunkHeight * chunkLineSize;
 
 		auto chunkPtr = pixelData.data();
 		int32_t chunkY = bounds.getY();
 
-		// Writing chunks [0; last - 1], since last one can be partial
-		for (size_t chunkIndex = 0; chunkIndex < chunkCount - 1; chunkIndex++) {
-			chunkWriter(
-				Rectangle(0, chunkY, bounds.getWidth(), chunkHeight),
-				{ chunkPtr, chunkLength }
-			);
+		// Writing chunks [0; last - 1], since last one can be partial with its own size
+		{
+			const int32_t chunkCountExceptLast = static_cast<int32_t>(chunkCount) - 1;
 
-			chunkY += chunkHeight;
-			chunkPtr += chunkLength;
+			for (size_t chunkIndex = 0; chunkIndex < chunkCountExceptLast; chunkIndex++) {
+				chunkWriter(
+					Rectangle(0, chunkY, bounds.getWidth(), chunkHeight),
+					{ chunkPtr, chunkSize }
+				);
+
+				chunkY += chunkHeight;
+				chunkPtr += chunkSize;
+			}
 		}
 
-		// Writing last chunk, i.e. what's remaining
+		// Writing last chunk
 		const auto dataEndPtr = pixelData.data() + pixelData.size() - 1;
 
 		if (chunkPtr <= dataEndPtr) {

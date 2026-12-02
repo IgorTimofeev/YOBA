@@ -6,11 +6,13 @@
 
 #include <cstdint>
 #include <span>
+#include <limits>
 #include <functional>
 
 #include <YOBA/Core/Rectangle.hpp>
 #include <YOBA/Core/Colors/Color.hpp>
 #include <YOBA/Core/Math.hpp>
+#include <YOBA/System.hpp>
 
 namespace YOBA {
 	class Display;
@@ -19,8 +21,6 @@ namespace YOBA {
 		public:
 			virtual ~DisplayInterface() = default;
 
-			constexpr static size_t unlimitedWriteLength = 0;
-
 			void setup(const int8_t RSTPin);
 
 			int8_t getRSTPin() const;
@@ -28,7 +28,6 @@ namespace YOBA {
 			void toggleRSTPin(uint32_t delayAfterLowMs, uint32_t delayAfterHighMs) const;
 
 			size_t getMaxWriteLength() const;
-			// Use DisplayInterface::unlimitedWriteLength if writing limit shouldn't be applied
 			void setMaxWriteLength(const size_t value);
 
 			virtual bool write(const uint8_t data) = 0;
@@ -44,7 +43,7 @@ namespace YOBA {
 
 		protected:
 			int8_t _RSTPin = -1;
-			size_t _maxWriteLength = unlimitedWriteLength;
+			size_t _maxWriteLength = YOBA_SYSTEM_SPI_MAX_TRANSACTION_SIZE;
 	};
 }
 

@@ -20,6 +20,8 @@
 
 #include <esp_attr.h>
 
+#include <YOBA/System.hpp>
+
 namespace YOBA {
 	class Timer {
 		public:

@@ -115,7 +115,7 @@ namespace YOBA {
 		busConfig.sclk_io_num = static_cast<int>(_SCKPin);
 		busConfig.quadwp_io_num = -1;
 		busConfig.quadhd_io_num = -1;
-		busConfig.max_transfer_sz = 0xFFFF;
+		busConfig.max_transfer_sz = YOBA_SYSTEM_SPI_MAX_TRANSACTION_SIZE;
 
 		// May be already initialized
 		const auto result = spi_bus_initialize(static_cast<spi_host_device_t>(busIndex), &busConfig, SPI_DMA_CH_AUTO);

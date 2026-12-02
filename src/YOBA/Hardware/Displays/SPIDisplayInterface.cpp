@@ -51,12 +51,7 @@ namespace YOBA {
 	}
 
 	void SPIDisplayInterface::computeMaxWriteLength() {
-		// Note: on ESP32 S3 max transaction length is 32 KiB
-		#ifdef CONFIG_IDF_TARGET_ESP32S3
-			_maxWriteLength = 32 * 1024;
-		#else
-			_maxWriteLength = 0;
-		#endif
+		_maxWriteLength = YOBA_SYSTEM_SPI_MAX_TRANSACTION_SIZE;
 	}
 }
 
