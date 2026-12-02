@@ -51,7 +51,7 @@ namespace YOBA {
 		// Chunk height in pixels (rounded down)
 		const size_t chunkHeight = bounds.getHeight() / chunkCount;
 
-		// How many chunks of this height required to cover entire display (rounded down)
+		// How many chunks of this height required to cover entire display (rounded up)
 		// We need this shit for cases when maxTransferSize have some weird values like 4092, 31341 or so
 		// I.e. when we can't simply divide pixelDataSize by maxTransferSize and get some reasonable results
 		chunkCount = Math::divideCeiling(static_cast<size_t>(bounds.getHeight()), chunkHeight);
