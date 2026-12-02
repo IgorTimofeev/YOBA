@@ -166,6 +166,10 @@ namespace YOBA {
 		_interface->writeCommand(COMMAND_DISPON);
 	}
 
+	void ST7789Display::setInverted(const bool value) {
+		_interface->writeCommand(value ? COMMAND_INVON : COMMAND_INVOFF);
+	}
+
 	void ST7789Display::writeMADCTLCommand() const {
 		uint8_t data = COMMAND_MADCTL_BGR;
 
@@ -202,18 +206,24 @@ namespace YOBA {
 				uint8_t data[4];
 
 				// Column address set
-				data[0] = chunkBounds.getX() >> 8; // Start col High
-				data[1] = chunkBounds.getX() & 0xFF; // Start col Low
-				data[2] = chunkBounds.getX2() >> 8; // End col High
-				data[3] = chunkBounds.getX2() & 0xFF; //End col Low
+				const auto x2 = chunkBounds.getX2();
+
+				data[0] = chunkBounds.getX() >> 8;
+				data[1] = chunkBounds.getX() & 0xFF;
+				data[2] = x2 >> 8;
+				data[3] = x2 & 0xFF;
+
 				_interface->writeCommand(COMMAND_CASET);
 				_interface->write({ data, 4 });
 
 				// Page address set
-				data[0] = chunkBounds.getY() >> 8; //Start page high
-				data[1] = chunkBounds.getY() & 0xFF; // Start page low
-				data[2] = chunkBounds.getY2() >> 8; // End page high
-				data[3] = chunkBounds.getY2() & 0xFF; // End page low
+				const auto y2 = chunkBounds.getY2();
+
+				data[0] = chunkBounds.getY() >> 8;
+				data[1] = chunkBounds.getY() & 0xFF;
+				data[2] = y2 >> 8;
+				data[3] = y2 & 0xFF;
+
 				_interface->writeCommand(COMMAND_RASET);
 				_interface->write({ data, 4 });
 

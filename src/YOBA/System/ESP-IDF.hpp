@@ -80,7 +80,7 @@ namespace YOBA {
 			static IRAM_ATTR void transactionPreCallback(spi_transaction_t* transaction);
 			static IRAM_ATTR void transactionPostCallback(spi_transaction_t* transaction);
 
-			bool writeByteInternal(const uint8_t data, const int8_t DCValue) const;
+			inline bool writeByteInternal(const uint8_t data, const int8_t DCValue) const;
 	};
 
 	class I2CDevice {

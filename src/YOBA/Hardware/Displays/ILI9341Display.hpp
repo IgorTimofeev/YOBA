@@ -22,28 +22,34 @@ namespace YOBA {
 				ColorModel colorModel = ColorModel::RGB565
 			);
 
+			void turnOn() const;
+			void turnOff() const;
 			void setInverted(bool value) override;
 			void flush(const Rectangle& bounds, const std::span<const uint8_t> pixelData) override;
-
-			void turnOn();
-			void turnOff();
 
 		protected:
 			void onRotationChanged() override;
 
 		private:
-			constexpr static uint8_t COLMOD = 0x3A;
+			constexpr static uint8_t COMMAND_COLMOD = 0x3A;
+
+			constexpr static uint8_t COMMAND_INVOFF = 0x20;
+			constexpr static uint8_t COMMAND_INVON = 0x21;
+
+			constexpr static uint8_t COMMAND_CASET = 0x2A; // Column address set
+			constexpr static uint8_t COMMAND_RASET = 0x2B; // Row address set
+			constexpr static uint8_t COMMAND_RAMWR = 0x2C; // RAM write
 
 			/* MY, MX, MV, ML, BGR, MH, X, X */
-			constexpr static uint8_t MADCTL = 0x36;
-			constexpr static uint8_t MADCTL_MY = 0x80;
-			constexpr static uint8_t MADCTL_MX = 0x40;
-			constexpr static uint8_t MADCTL_MV = 0x20;
-			constexpr static uint8_t MADCTL_ML = 0x10;
-			constexpr static uint8_t MADCTL_BGR = 0x08;
-			constexpr static uint8_t MADCTL_MH = 0x04;
+			constexpr static uint8_t COMMAND_MADCTL = 0x36;
+			constexpr static uint8_t COMMAND_MADCTL_MY = 0x80;
+			constexpr static uint8_t COMMAND_MADCTL_MX = 0x40;
+			constexpr static uint8_t COMMAND_MADCTL_MV = 0x20;
+			constexpr static uint8_t COMMAND_MADCTL_ML = 0x10;
+			constexpr static uint8_t COMMAND_MADCTL_BGR = 0x08;
+			constexpr static uint8_t COMMAND_MADCTL_MH = 0x04;
 
-			void writeMADCTLCommand();
+			void writeMADCTLCommand() const;
 	};
 }
 

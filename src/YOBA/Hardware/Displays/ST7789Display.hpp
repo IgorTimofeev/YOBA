@@ -6,10 +6,11 @@
 #include <span>
 
 #include <YOBA/Hardware/Displays/Display.hpp>
+#include <YOBA/Hardware/Displays/InvertibleDisplay.hpp>
 #include <YOBA/Core/Rectangle.hpp>
 
 namespace YOBA {
-	class ST7789Display : public Display {
+	class ST7789Display : public Display, public InvertibleDisplay {
 		public:
 			void setup(
 				DisplayInterface* displayInterface,
@@ -21,6 +22,7 @@ namespace YOBA {
 
 			void turnOn() const;
 			void turnOff() const;
+			void setInverted(bool value) override;
 
 			void flush(const Rectangle& bounds, const std::span<const uint8_t> pixelData) override;
 
