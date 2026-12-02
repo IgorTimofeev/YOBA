@@ -115,7 +115,7 @@ namespace YOBA {
 		busConfig.sclk_io_num = static_cast<int>(_SCKPin);
 		busConfig.quadwp_io_num = -1;
 		busConfig.quadhd_io_num = -1;
-		busConfig.max_transfer_sz = YOBA_SYSTEM_SPI_MAX_TRANSACTION_SIZE;
+		busConfig.max_transfer_sz = 0xFFFF;
 
 		// May be already initialized
 		const auto result = spi_bus_initialize(static_cast<spi_host_device_t>(busIndex), &busConfig, SPI_DMA_CH_AUTO);
@@ -139,6 +139,9 @@ namespace YOBA {
 		}
 
 		ESP_ERROR_CHECK(spi_bus_add_device(static_cast<spi_host_device_t>(busIndex), &interfaceConfig, &_deviceHandle));
+
+		ESP_ERROR_CHECK(spi_bus_get_max_transaction_len(static_cast<spi_host_device_t>(busIndex), &_maxTransferSize));
+		ESP_LOGI("YOBA", "max tr length: %d", _maxTransferSize);
 	}
 
 	void SPIDevice::transactionPreCallback(spi_transaction_t* transaction) {
@@ -155,6 +158,10 @@ namespace YOBA {
 		// D/C pin should be used for this transaction
 		if (DCPin >= 0)
 			gpio_ll_set_level(&::GPIO, DCPin, true);
+	}
+
+	size_t SPIDevice::getMaxTransferSize() const {
+		return _maxTransferSize;
 	}
 
 	bool SPIDevice::writeByteInternal(const uint8_t data, const int8_t DCValue) const {

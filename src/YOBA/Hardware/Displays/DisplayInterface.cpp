@@ -4,6 +4,7 @@
 
 #include <YOBA/Hardware/Displays/Display.hpp>
 #include <YOBA/Hardware/Displays/DisplayInterface.hpp>
+#include <YOBA/Core/Math.hpp>
 
 namespace YOBA {
 	void DisplayInterface::setup(const int8_t RSTPin) {
@@ -32,31 +33,22 @@ namespace YOBA {
 		Timer::delayMs(delayAfterHighMs);
 	}
 
-	size_t DisplayInterface::getMaxWriteLength() const {
-		return _maxWriteLength;
-	}
-
-	void DisplayInterface::setMaxWriteLength(const size_t value) {
-		_maxWriteLength = value;
-	}
-
 	void DisplayInterface::flush(
 		const Display* display,
 		const Rectangle& bounds,
 		const std::span<const uint8_t> pixelData,
 		const std::function<void(const Rectangle& chunkBounds, const std::span<const uint8_t> chunkPixelData)>& chunkWriter
 	) {
-		if (pixelData.size() <= _maxWriteLength) {
+		if (pixelData.size() <= getMaxTransferSize()) {
 			chunkWriter(bounds, pixelData);
 
 			return;
 		}
 
 		// Calculus-schmalculus
-		const size_t chunkCount = Math::divideCeiling(pixelData.size(), _maxWriteLength);
+		const size_t chunkCount = Math::divideCeiling(pixelData.size(), getMaxTransferSize());
 		const auto chunkHeight = bounds.getHeight() / chunkCount;
-		const size_t chunkLineSize = bounds.getWidth() * Color::getBytesPerModel(display->getColorModel());
-		const size_t chunkSize = chunkHeight * chunkLineSize;
+		const size_t chunkSize = bounds.getWidth() * chunkHeight * Color::getBytesPerModel(display->getColorModel());
 
 		auto chunkPtr = pixelData.data();
 		int32_t chunkY = bounds.getY();

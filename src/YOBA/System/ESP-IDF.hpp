@@ -20,8 +20,6 @@
 
 #include <esp_attr.h>
 
-#include <YOBA/System.hpp>
-
 namespace YOBA {
 	class Timer {
 		public:
@@ -66,6 +64,7 @@ namespace YOBA {
 				const uint32_t frequencyHz
 			);
 
+			size_t getMaxTransferSize() const;
 			bool write(uint8_t data) const;
 			bool write(std::span<const uint8_t> data) const;
 			bool writeCommand(const uint8_t command) const;
@@ -76,6 +75,7 @@ namespace YOBA {
 			int8_t _SSPin {};
 			int8_t _DCPin {};
 			uint32_t _frequencyHz {};
+			size_t _maxTransferSize = 0;
 
 			spi_device_handle_t _deviceHandle {};
 

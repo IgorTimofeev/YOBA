@@ -30,12 +30,14 @@ namespace YOBA {
 			SPIMode,
 			SPIFrequencyHz
 		);
-
-		computeMaxWriteLength();
 	}
 
 	SPIDevice& SPIDisplayInterface::getSPIDevice() {
 		return _SPIDevice;
+	}
+
+	size_t SPIDisplayInterface::getMaxTransferSize() const {
+		return _SPIDevice.getMaxTransferSize();
 	}
 
 	bool SPIDisplayInterface::write(const uint8_t data) {
@@ -48,10 +50,6 @@ namespace YOBA {
 
 	bool SPIDisplayInterface::writeCommand(const uint8_t command) {
 		return _SPIDevice.writeCommand(command);
-	}
-
-	void SPIDisplayInterface::computeMaxWriteLength() {
-		_maxWriteLength = YOBA_SYSTEM_SPI_MAX_TRANSACTION_SIZE;
 	}
 }
 
