@@ -141,7 +141,7 @@ namespace YOBA {
 		ESP_ERROR_CHECK(spi_bus_add_device(static_cast<spi_host_device_t>(busIndex), &interfaceConfig, &_deviceHandle));
 
 		ESP_ERROR_CHECK(spi_bus_get_max_transaction_len(static_cast<spi_host_device_t>(busIndex), &_maxTransferSize));
-		ESP_LOGI("YOBA", "max tr length: %d", _maxTransferSize);
+		// ESP_LOGI("YOBA", "maxTransferSize: %d", _maxTransferSize);
 	}
 
 	void SPIDevice::transactionPreCallback(spi_transaction_t* transaction) {
