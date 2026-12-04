@@ -32,6 +32,28 @@ namespace YOBA {
 		);
 	}
 
+	void SPIDisplayInterface::setup(
+		const uint8_t MOSIPin,
+		const uint8_t SCKPin,
+		const int8_t SSPin,
+		const int8_t DCPin,
+		const int8_t RSTPin,
+
+		const uint32_t SPIFrequencyHz
+	) {
+		setup(
+			MOSIPin,
+			SCKPin,
+			SSPin,
+			DCPin,
+			RSTPin,
+
+			YOBA_SYSTEM_SPI_DEFAULT_BUS_INDEX,
+			0,
+			SPIFrequencyHz
+		);
+	}
+
 	SPIDevice& SPIDisplayInterface::getSPIDevice() {
 		return _SPIDevice;
 	}

@@ -116,7 +116,7 @@ namespace YOBA {
 			counter++;
 		}
 
-		auto countPtr = text.data() + charIndex;
+		const auto countPtr = text.data() + charIndex;
 
 		return {
 			offsetPtr,

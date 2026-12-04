@@ -96,11 +96,7 @@ namespace YOBA {
 		const uint8_t mode,
 		const uint32_t frequencyHz
 	) {
-		_MOSIPin = MOSIPin;
-		_SCKPin = SCKPin;
-		_SSPin = SSPin;
 		_DCPin = DCPin;
-		_frequencyHz = frequencyHz;
 
 		// D/C pin
 		if (_DCPin >= 0) {
@@ -108,43 +104,45 @@ namespace YOBA {
 			GPIO::write(_DCPin, true);
 		}
 
-		// Bus
+		// SPI bus
 		spi_bus_config_t busConfig {};
-		busConfig.mosi_io_num = _MOSIPin;
+		busConfig.mosi_io_num = MOSIPin;
 		busConfig.miso_io_num = GPIO_NUM_NC;
-		busConfig.sclk_io_num = _SCKPin;
+		busConfig.sclk_io_num = SCKPin;
 		busConfig.quadwp_io_num = GPIO_NUM_NC;
 		busConfig.quadhd_io_num = GPIO_NUM_NC;
-		busConfig.max_transfer_sz = 4092;
+		busConfig.max_transfer_sz = 0xFFFF;
 
-		// May be already initialized
+		// ESP_ERR_INVALID_STATE means that bus has been already initialized somewhere else
 		const auto result = spi_bus_initialize(static_cast<spi_host_device_t>(busIndex), &busConfig, SPI_DMA_CH_AUTO);
 		if (result != ESP_OK && result != ESP_ERR_INVALID_STATE) {
 			ESP_ERROR_CHECK(result);
 			return;
 		}
 
-		// Interface
+		// SPI device interface
 		spi_device_interface_config_t interfaceConfig {};
 		interfaceConfig.mode = mode;
-		interfaceConfig.clock_speed_hz = _frequencyHz;
-		interfaceConfig.spics_io_num = _SSPin;
+		interfaceConfig.clock_speed_hz = frequencyHz;
+		interfaceConfig.spics_io_num = SSPin;
 		interfaceConfig.flags = SPI_DEVICE_NO_DUMMY;
 		interfaceConfig.queue_size = 1;
 
 		// Only for devices with DC pin
 		if (_DCPin >= 0) {
-			interfaceConfig.pre_cb = transactionPreCallback;
-			interfaceConfig.post_cb = transactionPostCallback;
+			interfaceConfig.pre_cb = DCTransactionPreCallback;
+			interfaceConfig.post_cb = DCTransactionPostCallback;
 		}
 
 		ESP_ERROR_CHECK(spi_bus_add_device(static_cast<spi_host_device_t>(busIndex), &interfaceConfig, &_deviceHandle));
 
+		// Computing max transfer size per transaction, it'll be used for chunked I/O
 		ESP_ERROR_CHECK(spi_bus_get_max_transaction_len(static_cast<spi_host_device_t>(busIndex), &_maxTransferSize));
+
 		// ESP_LOGI("YOBA", "maxTransferSize: %d", _maxTransferSize);
 	}
 
-	void SPIDevice::transactionPreCallback(spi_transaction_t* transaction) {
+	void SPIDevice::DCTransactionPreCallback(spi_transaction_t* transaction) {
 		const auto DCPin = static_cast<int8_t>(reinterpret_cast<intptr_t>(transaction->user));
 
 		// D/C pin should be used for this transaction
@@ -152,7 +150,7 @@ namespace YOBA {
 			gpio_ll_set_level(&::GPIO, DCPin, false);
 	}
 
-	void SPIDevice::transactionPostCallback(spi_transaction_t* transaction) {
+	void SPIDevice::DCTransactionPostCallback(spi_transaction_t* transaction) {
 		const auto DCPin = static_cast<int8_t>(reinterpret_cast<intptr_t>(transaction->user));
 
 		// D/C pin should be used for this transaction

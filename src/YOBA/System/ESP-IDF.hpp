@@ -71,17 +71,13 @@ namespace YOBA {
 			bool writeCommand(const uint8_t command) const;
 
 		private:
-			uint8_t _MOSIPin {};
-			uint8_t _SCKPin {};
-			int8_t _SSPin {};
 			int8_t _DCPin {};
-			uint32_t _frequencyHz {};
 			size_t _maxTransferSize = 0;
 
 			spi_device_handle_t _deviceHandle {};
 
-			static IRAM_ATTR void transactionPreCallback(spi_transaction_t* transaction);
-			static IRAM_ATTR void transactionPostCallback(spi_transaction_t* transaction);
+			static IRAM_ATTR void DCTransactionPreCallback(spi_transaction_t* transaction);
+			static IRAM_ATTR void DCTransactionPostCallback(spi_transaction_t* transaction);
 
 			inline bool writeByteInternal(const uint8_t data, const int8_t DCValue) const;
 	};
