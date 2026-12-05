@@ -11,8 +11,11 @@ namespace YOBA {
 	void BufferedRenderer::reallocateFrameBuffer() {
 		Memory::reallocate(
 			_frameBuffer,
-			_frameBufferLength,
-			_usePSRAM
+			_frameBufferLength
+
+			#ifdef YOBA_SYSTEM_PSRAM
+				, _usePSRAM
+			#endif
 		);
 	}
 

@@ -9,8 +9,8 @@ namespace YOBA {
 		RenderingTarget::setup(
 			size,
 			Rotation::none,
-			PixelOrder::XNormalYNormal,
-			ColorModel::ARGB
+			ColorModel::ARGB,
+			PixelOrder::XNormalYNormal
 		);
 
 		updateTextureSize();
@@ -32,7 +32,7 @@ namespace YOBA {
 		_sprite.setScale(sf::Vector2f(value, value));
 	}
 
-	void SFMLRenderingTarget::flush(const Rectangle& bounds, const std::span<uint8_t> frameBuffer) {
+	void SFMLRenderingTarget::flush(const Rectangle& bounds, const std::span<const uint8_t> frameBuffer) {
 		_renderTexture.display();
 		_sprite.setTexture(_renderTexture.getTexture(), true);
 	}

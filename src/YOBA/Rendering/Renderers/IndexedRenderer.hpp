@@ -139,8 +139,11 @@ namespace YOBA {
 
 				Memory::reallocate(
 					_paletteIndicesBuffer,
-					_paletteIndicesBufferLength,
-					_usePSRAM
+					_paletteIndicesBufferLength
+
+					#ifdef YOBA_SYSTEM_PSRAM
+						, _usePSRAM
+					#endif
 				);
 			}
 
@@ -152,8 +155,11 @@ namespace YOBA {
 
 				Memory::reallocate(
 					_paletteBuffer,
-					paletteBufferLength,
-					_usePSRAM
+					paletteBufferLength
+					
+					#ifdef YOBA_SYSTEM_PSRAM
+						, _usePSRAM
+					#endif
 				);
 			}
 	};

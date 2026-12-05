@@ -5,6 +5,10 @@
 #include <YOBA/Rendering/Renderers/SFMLRenderer.hpp>
 
 namespace YOBA {
+	void SFMLRenderer::setup() {
+		// Nothing for now
+	}
+
 	void SFMLRenderer::flush() {
 		// TODO: rework this shit
 		uint8_t pizda = 0;

@@ -18,7 +18,10 @@ namespace YOBA {
 		return std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::system_clock::now() - startTime).count();
 	}
 
-	void Memory::reallocate(uint8_t*& buffer, const size_t length) {
+	void Memory::reallocate(
+		uint8_t*& buffer,
+		const size_t length
+	) {
 		if (buffer)
 			delete[] buffer;
 
