@@ -6,6 +6,17 @@ namespace YOBA {
 
 	}
 
+	void Indexed8Renderer::setPixel(const Point& position, const Color* color) {
+		setPixelClipped(
+			this,
+			position,
+			color,
+			[](Indexed8Renderer* renderer, const Point& position, const Color* color) {
+				renderer->setPixelUnsafe(position, color);
+			}
+		);
+	}
+
 	void Indexed8Renderer::computePaletteIndicesBufferLength() {
 		_paletteIndicesBufferLength = _target->getSize().getSquare();
 	}

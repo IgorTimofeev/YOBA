@@ -16,7 +16,18 @@ namespace YOBA {
 		memset(_frameBuffer, reinterpret_cast<const MonochromeColor*>(color)->getValue() ? 0xFF : 0x00, getFrameBufferLength());
 	}
 
-	void MonochromeBufferedRenderer::setPixelUnsafe(const Point& point, const Color* color) {
+	void MonochromeBufferedRenderer::setPixel(const Point& position, const Color* color) {
+		setPixelClipped(
+			this,
+			position,
+			color,
+			[](MonochromeBufferedRenderer* renderer, const Point& position, const Color* color) {
+				renderer->setPixelUnsafe(position, color);
+			}
+		);
+	}
+
+	void MonochromeBufferedRenderer::setPixelUnsafe(const Point& point, const Color* color) const {
 		switch (_target->getPixelOrder()) {
 			case PixelOrder::XNormalYNormal: {
 				if (reinterpret_cast<const MonochromeColor*>(color)->getValue()) {

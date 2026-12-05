@@ -15,7 +15,7 @@ namespace YOBA {
 		);
 	}
 
-	void RGB565BufferedRenderer::setPixelUnsafe(const Point& position, const Color* color) {
+	void RGB565BufferedRenderer::setPixelUnsafe(const Point& position, const Color* color) const {
 		*(reinterpret_cast<uint16_t*>(_frameBuffer) + getPixelIndex(position))
 			= static_cast<const RGB565Color*>(color)->getValue();
 	}

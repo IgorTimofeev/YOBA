@@ -58,18 +58,6 @@ namespace YOBA {
 
 	// -------------------------------- Native rendering --------------------------------
 
-	void Renderer::setPixel(const Point& position, const Color* color) {
-		// Per-pixel rendering. Will be replaced with a more efficient method in a specific Renderer implementation
-		setPixelClipped(
-			this,
-			position,
-			color,
-			[](Renderer* renderer, const Point& position, const Color* color) {
-				renderer->setPixelUnsafe(position, color);
-			}
-		);
-	}
-
 	void Renderer::strokeHorizontalLine(const Point& position, const uint16_t length, const Color* color) {
 		// Per-pixel rendering. Will be replaced with a more efficient method in a specific Renderer implementation
 		strokeHorizontalLineClipped(
@@ -79,7 +67,7 @@ namespace YOBA {
 			color,
 			[](Renderer* renderer, const Point& position, uint16_t length, const Color* color) {
 				for (int32_t x = 0; x < length; ++x) {
-					renderer->setPixelUnsafe(Point(position.getX() + x, position.getY()), color);
+					renderer->setPixel(Point(position.getX() + x, position.getY()), color);
 				}
 			}
 		);
@@ -94,7 +82,7 @@ namespace YOBA {
 			color,
 			[](Renderer* renderer, const Point& position, uint16_t length, const Color* color) {
 				for (int32_t y = 0; y < length; ++y) {
-					renderer->setPixelUnsafe(Point(position.getX(), position.getY() + y), color);
+					renderer->setPixel(Point(position.getX(), position.getY() + y), color);
 				}
 			}
 		);
@@ -109,7 +97,7 @@ namespace YOBA {
 			[](Renderer* renderer, const Rectangle& bounds, const Color* color) {
 				for (int32_t y = 0; y < bounds.getHeight(); ++y) {
 					for (int32_t x = 0; x < bounds.getWidth(); ++x) {
-						renderer->setPixelUnsafe(bounds.getTopLeft() + Point(x, y), color);
+						renderer->setPixel(bounds.getTopLeft() + Point(x, y), color);
 					}
 				}
 			}

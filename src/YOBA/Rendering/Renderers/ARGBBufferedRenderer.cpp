@@ -11,6 +11,17 @@ namespace YOBA {
 		);
 	}
 
+	void ARGBBufferedRenderer::setPixel(const Point& position, const Color* color) {
+		setPixelClipped(
+			this,
+			position,
+			color,
+			[](ARGBBufferedRenderer* renderer, const Point& position, const Color* color) {
+				renderer->setPixelUnsafe(position, color);
+			}
+		);
+	}
+
 	void ARGBBufferedRenderer::computeFrameBufferLength() {
 		_frameBufferLength = getTarget()->getSize().getSquare() * 3;
 	}
@@ -36,7 +47,7 @@ namespace YOBA {
 			std::memcpy(_frameBuffer + copiedBytes, _frameBuffer, _frameBufferLength - copiedBytes);
 	}
 
-	void ARGBBufferedRenderer::setPixelUnsafe(const Point& point, const Color* color) {
+	void ARGBBufferedRenderer::setPixelUnsafe(const Point& point, const Color* color) const {
 		const auto frameBufferPtr = _frameBuffer + getPixelIndex(point) * 3;
 		const auto argbColor = reinterpret_cast<const ARGBColor*>(color);
 

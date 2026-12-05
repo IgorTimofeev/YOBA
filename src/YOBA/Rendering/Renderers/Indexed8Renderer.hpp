@@ -7,10 +7,11 @@ namespace YOBA {
 		public:
 			explicit Indexed8Renderer(uint8_t paletteLength);
 
-			void clear(const Color* color) override;
+			void setPixel(const Point& position, const Color* color) override;
 			void strokeHorizontalLine(const Point& position, uint16_t length, const Color* color) override;
 			void strokeVerticalLine(const Point& position, uint16_t length, const Color* color) override;
 			void fillRectangle(const Rectangle& bounds, const Color* color) override;
+			void clear(const Color* color) override;
 			void putImage(const Rectangle& bounds, const Image* image) override;
 			void flush() override;
 
@@ -21,6 +22,6 @@ namespace YOBA {
 		protected:
 			void computePaletteIndicesBufferLength() override;
 
-			void setPixelUnsafe(const Point& point, const Color* color) override;
+			void setPixelUnsafe(const Point& point, const Color* color);
 	};
 }

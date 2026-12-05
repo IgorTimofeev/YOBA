@@ -30,9 +30,10 @@ namespace YOBA {
 			void resetClip();
 
 			/**
-			* @brief Renders single pixel
+			* @brief Renders single pixel. Must be implemented by every Renderer inheritor.
 			*/
-			virtual void setPixel(const Point& position, const Color* color);
+			virtual void setPixel(const Point& position, const Color* color) = 0;
+
 			virtual void fillRectangle(const Rectangle& bounds, const Color* color);
 			virtual void fillRectangle(const Rectangle& bounds, uint16_t cornerRadius, const Color* color);
 			virtual void clear(const Color* color);
@@ -120,12 +121,6 @@ namespace YOBA {
 			Rectangle _clip {};
 
 			virtual void updateFromTarget();
-
-			/**
-			* @brief Renders single pixel as is, without any boundary checks.
-			* Must be implemented by every Renderer inheritor.
-			*/
-			virtual void setPixelUnsafe(const Point& position, const Color* color) = 0;
 
 			// -------------------------------- Methods for rendering with CPU-defined clipping --------------------------------
 

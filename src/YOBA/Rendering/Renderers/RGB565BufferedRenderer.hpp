@@ -16,6 +16,8 @@ namespace YOBA {
 
 		protected:
 			void computeFrameBufferLength() override;
-			void setPixelUnsafe(const Point& position, const Color* color) override;
+
+		private:
+			void setPixelUnsafe(const Point& position, const Color* color) const;
 	};
 }
