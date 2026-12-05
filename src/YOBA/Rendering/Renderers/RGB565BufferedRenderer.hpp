@@ -7,13 +7,15 @@ namespace YOBA {
 		public:
 			void flush() override;
 
+			void setPixel(const Point& position, const Color* color) override;
+			void strokeHorizontalLine(const Point& position, uint16_t length, const Color* color) override;
+			void strokeVerticalLine(const Point& position, uint16_t length, const Color* color) override;
+			void fillRectangle(const Rectangle& bounds, const Color* color) override;
+			void clear(const Color* color) override;
+			void putImage(const Rectangle& bounds, const Image* image) override;
+
 		protected:
 			void computeFrameBufferLength() override;
-			void clearNative(const Color* color) override;
-			void setPixelNative(const Point& point, const Color* color) override;
-			void strokeHorizontalLineNative(const Point& point, uint16_t length, const Color* color) override;
-			void strokeVerticalLineNative(const Point& point, uint16_t length, const Color* color) override;
-			void fillRectangleNative(const Rectangle& bounds, const Color* color) override;
-			void putImageNative(const Rectangle& bounds, const Image* image) override;
+			void setPixelUnsafe(const Point& position, const Color* color) override;
 	};
 }

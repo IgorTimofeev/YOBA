@@ -33,7 +33,7 @@ namespace YOBA {
 	}
 
 	int32_t BufferedRenderer::getPixelIndex(const int32_t x, const int32_t y) const {
-		return y * getTarget()->getSize().getWidth() + x;
+		return y * _target->getSize().getWidth() + x;
 	}
 
 	int32_t BufferedRenderer::getPixelIndex(const Point& point) const {

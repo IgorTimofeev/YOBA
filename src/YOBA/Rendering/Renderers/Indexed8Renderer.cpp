@@ -7,13 +7,13 @@ namespace YOBA {
 	}
 
 	void Indexed8Renderer::computePaletteIndicesBufferLength() {
-		_paletteIndicesBufferLength = getTarget()->getSize().getSquare();
+		_paletteIndicesBufferLength = _target->getSize().getSquare();
 	}
 
 	void Indexed8Renderer::flush() {
-		switch (getTarget()->getColorModel()) {
+		switch (_target->getColorModel()) {
 			case ColorModel::RGB565: {
-				const auto& size = getTarget()->getSize();
+				const auto& size = _target->getSize();
 
 				const uint16_t* chunkEndPtr = reinterpret_cast<uint16_t*>(_frameBuffer + _frameBufferLength);
 
@@ -31,7 +31,7 @@ namespace YOBA {
 					}
 
 					// Writing pixel buffer on target
-					getTarget()->flush(
+					_target->flush(
 						Rectangle(0, y, size.getWidth(), _frameBufferHeight),
 						{ _frameBuffer, _frameBufferLength }
 					);
@@ -41,7 +41,7 @@ namespace YOBA {
 			}
 			// TODO: move this to some sort of RGB666Bit8PaletteRenderer
 			case ColorModel::RGB666: {
-				const auto& size = getTarget()->getSize();
+				const auto& size = _target->getSize();
 
 				const uint8_t* chunkEndPtr = _frameBuffer + _frameBufferLength;
 				const uint8_t* paletteIndicesBufferPtr = _paletteIndicesBuffer;
@@ -57,7 +57,7 @@ namespace YOBA {
 					}
 
 					// Writing pixel buffer on target
-					getTarget()->flush(
+					_target->flush(
 						Rectangle(0, y, size.getWidth(), _frameBufferHeight),
 						{ _frameBuffer, _frameBufferLength }
 					);
@@ -70,41 +70,68 @@ namespace YOBA {
 		}
 	}
 
-	void Indexed8Renderer::clearNative(const Color* color) {
-		std::memset(_paletteIndicesBuffer, getPaletteIndex(color), _paletteIndicesBufferLength);
-	}
-
-	void Indexed8Renderer::setPixelNative(const Point& point, const Color* color) {
+	void Indexed8Renderer::setPixelUnsafe(const Point& point, const Color* color) {
 		_paletteIndicesBuffer[getPixelIndex(point)] = getPaletteIndex(color);
 	}
 
-	void Indexed8Renderer::strokeHorizontalLineNative(const Point& point, const uint16_t width, const Color* color) {
-		std::memset(_paletteIndicesBuffer + getPixelIndex(point), getPaletteIndex(color), width);
+	void Indexed8Renderer::clear(const Color* color) {
+		std::memset(_paletteIndicesBuffer, getPaletteIndex(color), _paletteIndicesBufferLength);
 	}
 
-	void Indexed8Renderer::strokeVerticalLineNative(const Point& point, const uint16_t height, const Color* color) {
-		uint8_t* paletteIndicesBufferPtr = _paletteIndicesBuffer + getPixelIndex(point);
-		const uint16_t scanlineLength = getTarget()->getSize().getWidth();
-		const auto paletteIndex = getPaletteIndex(color);
-
-		for (uint16_t i = 0; i < height; i++) {
-			*paletteIndicesBufferPtr = paletteIndex;
-			paletteIndicesBufferPtr += scanlineLength;
-		}
+	void Indexed8Renderer::strokeHorizontalLine(const Point& position, const uint16_t length, const Color* color) {
+		strokeHorizontalLineClipped(
+			this,
+			position,
+			length,
+			color,
+			[](Indexed8Renderer* renderer, const Point& position, uint16_t length, const Color* color) {
+				std::memset(
+					renderer->_paletteIndicesBuffer + renderer->getPixelIndex(position),
+					renderer->getPaletteIndex(color),
+					length
+				);
+			}
+		);
 	}
 
-	void Indexed8Renderer::fillRectangleNative(const Rectangle& bounds, const Color* color) {
-		uint8_t* paletteIndicesBufferPtr = _paletteIndicesBuffer + getPixelIndex(bounds.getPosition());
-		const uint16_t scanlineLength = getTarget()->getSize().getWidth();
-		const auto paletteIndex = getPaletteIndex(color);
+	void Indexed8Renderer::strokeVerticalLine(const Point& position, const uint16_t length, const Color* color) {
+		strokeVerticalLineClipped(
+			this,
+			position,
+			length,
+			color,
+			[](Indexed8Renderer* renderer, const Point& position, uint16_t length, const Color* color) {
+				uint8_t* paletteIndicesBufferPtr = renderer->_paletteIndicesBuffer + renderer->getPixelIndex(position);
+				const uint16_t scanlineLength = renderer->_target->getSize().getWidth();
+				const auto paletteIndex = renderer->getPaletteIndex(color);
 
-		for (uint16_t i = 0; i < bounds.getHeight(); i++) {
-			std::memset(paletteIndicesBufferPtr, paletteIndex, bounds.getWidth());
-			paletteIndicesBufferPtr += scanlineLength;
-		}
+				for (uint16_t i = 0; i < length; i++) {
+					*paletteIndicesBufferPtr = paletteIndex;
+					paletteIndicesBufferPtr += scanlineLength;
+				}
+			}
+		);
 	}
 
-	void Indexed8Renderer::putImageNative(const Rectangle& bounds, const Image* image) {
+	void Indexed8Renderer::fillRectangle(const Rectangle& bounds, const Color* color) {
+		fillRectangleClipped(
+			this,
+			bounds,
+			color,
+			[](Indexed8Renderer* renderer, const Rectangle& bounds, const Color* color) {
+				uint8_t* paletteIndicesBufferPtr = renderer->_paletteIndicesBuffer + renderer->getPixelIndex(bounds.getPosition());
+				const uint16_t scanlineLength = renderer->_target->getSize().getWidth();
+				const auto paletteIndex = renderer->getPaletteIndex(color);
+
+				for (uint16_t i = 0; i < bounds.getHeight(); i++) {
+					std::memset(paletteIndicesBufferPtr, paletteIndex, bounds.getWidth());
+					paletteIndicesBufferPtr += scanlineLength;
+				}
+			}
+		);
+	}
+
+	void Indexed8Renderer::putImage(const Rectangle& bounds, const Image* image) {
 		const auto embeddedImage = reinterpret_cast<const EmbeddedImage*>(image);
 
 		if (embeddedImage->getColorModel() != ColorModel::indexed8)
@@ -113,7 +140,7 @@ namespace YOBA {
 		auto paletteIndicesBufferPtr = _paletteIndicesBuffer + getPixelIndex(bounds.getPosition());
 		auto bitmapPtr = embeddedImage->getBitmap();
 
-		const auto scanlineLength = getTarget()->getSize().getWidth() - image->getSize().getWidth();
+		const auto scanlineLength = _target->getSize().getWidth() - image->getSize().getWidth();
 
 		// With alpha
 		if (embeddedImage->getOptions() & EmbeddedImageOptions::alpha1Bit) {

@@ -11,12 +11,12 @@ namespace YOBA {
 		_target->flush(Rectangle(_target->getSize()), std::span(&pizda, 1));
 	}
 
-	void SFMLRenderer::clearNative(const Color* color) {
+	void SFMLRenderer::clear(const Color* color) {
 		auto& renderTexture = reinterpret_cast<SFMLRenderingTarget*>(_target)->getRenderTexture();
 		renderTexture.clear(static_cast<const ARGBColor*>(color)->toSFMLColor());
 	}
 
-	void SFMLRenderer::fillRectangleNative(const Rectangle& bounds, const Color* color) {
+	void SFMLRenderer::fillRectangle(const Rectangle& bounds, const Color* color) {
 		auto& renderTexture = reinterpret_cast<SFMLRenderingTarget*>(_target)->getRenderTexture();
 		const auto sfmlColor = static_cast<const ARGBColor*>(color)->toSFMLColor();
 
@@ -30,7 +30,7 @@ namespace YOBA {
 		renderTexture.draw(vertices.data(), vertices.size(), sf::PrimitiveType::TriangleStrip);
 	}
 
-	void SFMLRenderer::putImageNative(const Rectangle& bounds, const Image* image) {
+	void SFMLRenderer::putImage(const Rectangle& bounds, const Image* image) {
 		auto& renderTexture = reinterpret_cast<SFMLRenderingTarget*>(_target)->getRenderTexture();
 
 		switch (image->getType()) {
@@ -48,11 +48,10 @@ namespace YOBA {
 
 				bool containsY;
 
-				const auto& clip = getClip();
-				const auto clipX1 = clip.getX();
-				const auto clipY1 = clip.getY();
-				const auto clipX2 = clip.getX2();
-				const auto clipY2 = clip.getY2();
+				const auto clipX1 = _clip.getX();
+				const auto clipY1 = _clip.getY();
+				const auto clipX2 = _clip.getX2();
+				const auto clipY2 = _clip.getY2();
 
 				auto bitmapPtr = embeddedImage->getBitmap();
 
@@ -96,7 +95,7 @@ namespace YOBA {
 										value24BitPtr[2]
 									};
 
-									setPixelNative(Point(x, y), &argbColor);
+									setPixel(Point(x, y), &argbColor);
 								}
 
 								bitmapPtr += 3;
@@ -133,7 +132,7 @@ namespace YOBA {
 									bitmapPtr[2]
 								};
 
-								setPixelNative(Point(x, y), &argbColor);
+								setPixel(Point(x, y), &argbColor);
 							}
 
 							x++;
@@ -168,7 +167,7 @@ namespace YOBA {
 		}
 	}
 
-	void SFMLRenderer::setPixelNative(const Point& position, const Color* color) {
+	void SFMLRenderer::setPixel(const Point& position, const Color* color) {
 		auto& renderTexture = reinterpret_cast<SFMLRenderingTarget*>(_target)->getRenderTexture();
 		const auto sfmlColor = static_cast<const ARGBColor*>(color)->toSFMLColor();
 
@@ -182,7 +181,7 @@ namespace YOBA {
 		renderTexture.draw(vertices.data(), vertices.size(), sf::PrimitiveType::TriangleStrip);
 	}
 
-	void SFMLRenderer::strokeHorizontalLineNative(const Point& position, const uint16_t length, const Color* color) {
+	void SFMLRenderer::strokeHorizontalLine(const Point& position, const uint16_t length, const Color* color) {
 		auto& renderTexture = reinterpret_cast<SFMLRenderingTarget*>(_target)->getRenderTexture();
 		const auto sfmlColor = static_cast<const ARGBColor*>(color)->toSFMLColor();
 
@@ -196,7 +195,7 @@ namespace YOBA {
 		renderTexture.draw(vertices.data(), vertices.size(), sf::PrimitiveType::TriangleStrip);
 	}
 
-	void SFMLRenderer::strokeVerticalLineNative(const Point& position, const uint16_t length, const Color* color) {
+	void SFMLRenderer::strokeVerticalLine(const Point& position, const uint16_t length, const Color* color) {
 		auto& renderTexture = reinterpret_cast<SFMLRenderingTarget*>(_target)->getRenderTexture();
 		const auto sfmlColor = static_cast<const ARGBColor*>(color)->toSFMLColor();
 

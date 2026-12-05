@@ -8,15 +8,12 @@
 namespace YOBA {
 	class MonochromeBufferedRenderer : public BufferedRenderer {
 		public:
+			void clear(const Color* color) override;
 			void flush() override;
 
 		protected:
 			void computeFrameBufferLength() override;
-			inline void clearNative(const Color* color) override;
-			inline void setPixelNative(const Point& point, const Color* color) override;
-			inline void strokeHorizontalLineNative(const Point& point, uint16_t width, const Color* color) override;
-			inline void strokeVerticalLineNative(const Point& point, uint16_t height, const Color* color) override;
-			inline void fillRectangleNative(const Rectangle& bounds, const Color* color) override;
-			inline void putImageNative(const Rectangle& bounds, const Image* image) override;
+
+			void setPixelUnsafe(const Point& point, const Color* color) override;
 	};
 }

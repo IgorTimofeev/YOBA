@@ -11,15 +11,16 @@
 namespace YOBA {
 	class SFMLRenderer : public virtual Renderer {
 		public:
+			void clear(const Color* color) override;
+			void fillRectangle(const Rectangle& bounds, const Color* color) override;
+			void putImage(const Rectangle& bounds, const Image* image) override;
+			void setPixel(const Point& position, const Color* color) override;
+			void strokeHorizontalLine(const Point& position, const uint16_t length, const Color* color) override;
+			void strokeVerticalLine(const Point& position, const uint16_t length, const Color* color) override;
 			void flush() override;
 
 		protected:
-			void clearNative(const Color* color) override;
-			void fillRectangleNative(const Rectangle& bounds, const Color* color) override;
-			void putImageNative(const Rectangle& bounds, const Image* image) override;
-			void setPixelNative(const Point& position, const Color* color) override;
-			void strokeHorizontalLineNative(const Point& position, const uint16_t length, const Color* color) override;
-			void strokeVerticalLineNative(const Point& position, const uint16_t length, const Color* color) override;
+			void setPixelUnsafe(const Point& position, const Color* color) override;
 
 		private:
 

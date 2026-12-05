@@ -29,26 +29,6 @@ namespace YOBA {
 
 	}
 
-	void Renderer::clearNative(const Color* color) {
-		fillRectangleNative(Rectangle(_target->getSize()), color);
-	}
-
-	void Renderer::setPixelNative(const Point& position, const Color* color) {
-		fillRectangleNative(Rectangle(position.getX(), position.getY(), 1, 1), color);
-	}
-
-	void Renderer::strokeHorizontalLineNative(const Point& position, const uint16_t length, const Color* color) {
-		fillRectangleNative(Rectangle(position.getX(), position.getY(), length, 1), color);
-	}
-
-	void Renderer::strokeVerticalLineNative(const Point& position, const uint16_t length, const Color* color) {
-		fillRectangleNative(Rectangle(position.getX(), position.getY(), 1, length), color);
-	}
-
-	void Renderer::putImageNative(const Rectangle& bounds, const Image* image) {
-
-	}
-
 	const Rectangle& Renderer::getClip() const {
 		return _clip;
 	}
@@ -78,77 +58,70 @@ namespace YOBA {
 
 	// -------------------------------- Native rendering --------------------------------
 
-	void Renderer::clear(const Color* color) {
-		clearNative(color);
-	}
-
 	void Renderer::setPixel(const Point& position, const Color* color) {
-		if (!getClip().contains(position))
-			return;
-
-		setPixelNative(position, color);
+		// Per-pixel rendering. Will be replaced with a more efficient method in a specific Renderer implementation
+		setPixelClipped(
+			this,
+			position,
+			color,
+			[](Renderer* renderer, const Point& position, const Color* color) {
+				renderer->setPixelUnsafe(position, color);
+			}
+		);
 	}
 
-	void Renderer::strokeHorizontalLine(const Point& position, uint16_t length, const Color* color) {
-		const auto& clip = getClip();
-
-		if (
-			length == 0
-			|| position.getX() > clip.getX2()
-			|| position.getX() + length < clip.getX()
-
-			|| position.getY() < clip.getY()
-			|| position.getY() > clip.getY2()
-			)
-			return;
-
-		const uint16_t x1 = std::max(position.getX(), clip.getX());
-		const uint16_t x2 = std::min(position.getX() + length - 1, clip.getX2());
-		length = x2 - x1 + 1;
-
-		strokeHorizontalLineNative(Point(x1, position.getY()), length, color);
+	void Renderer::strokeHorizontalLine(const Point& position, const uint16_t length, const Color* color) {
+		// Per-pixel rendering. Will be replaced with a more efficient method in a specific Renderer implementation
+		strokeHorizontalLineClipped(
+			this,
+			position,
+			length,
+			color,
+			[](Renderer* renderer, const Point& position, uint16_t length, const Color* color) {
+				for (int32_t x = 0; x < length; ++x) {
+					renderer->setPixelUnsafe(Point(position.getX() + x, position.getY()), color);
+				}
+			}
+		);
 	}
 
-	void Renderer::strokeVerticalLine(const Point& position, uint16_t length, const Color* color) {
-		const auto& clip = getClip();
-
-		if (
-			length == 0
-			|| position.getX() < clip.getX()
-			|| position.getX() > clip.getX2()
-
-			|| position.getY() > clip.getY2()
-			|| position.getY() + length < clip.getY()
-		)
-			return;
-
-		const uint16_t y1 = std::max(position.getY(), clip.getY());
-		const uint16_t y2 = std::min(position.getY() + length - 1, clip.getY2());
-		length = y2 - y1 + 1;
-
-		strokeVerticalLineNative(Point(position.getX(), y1), length, color);
+	void Renderer::strokeVerticalLine(const Point& position, const uint16_t length, const Color* color) {
+		// Per-pixel rendering. Will be replaced with a more efficient method in a specific Renderer implementation
+		strokeVerticalLineClipped(
+			this,
+			position,
+			length,
+			color,
+			[](Renderer* renderer, const Point& position, uint16_t length, const Color* color) {
+				for (int32_t y = 0; y < length; ++y) {
+					renderer->setPixelUnsafe(Point(position.getX(), position.getY() + y), color);
+				}
+			}
+		);
 	}
 
 	void Renderer::fillRectangle(const Rectangle& bounds, const Color* color) {
-		const auto& clip = getClip();
+		// Per-pixel rendering. Will be replaced with a more efficient method in a specific Renderer implementation
+		fillRectangleClipped(
+			this,
+			bounds,
+			color,
+			[](Renderer* renderer, const Rectangle& bounds, const Color* color) {
+				for (int32_t y = 0; y < bounds.getHeight(); ++y) {
+					for (int32_t x = 0; x < bounds.getWidth(); ++x) {
+						renderer->setPixelUnsafe(bounds.getTopLeft() + Point(x, y), color);
+					}
+				}
+			}
+		);
+	}
 
-		if (bounds.haveZeroSize() || !clip.intersects(bounds))
-			return;
+	void Renderer::clear(const Color* color) {
+		fillRectangle(Rectangle(_target->getSize()), color);
+	}
 
-		const auto& intersection = clip.getIntersection(bounds);
-
-		if (intersection.getWidth() > 1 || intersection.getHeight() > 1) {
-			fillRectangleNative(intersection, color);
-		}
-		else if (intersection.getWidth() == 1 && intersection.getHeight() > 1) {
-			strokeVerticalLine(intersection.getPosition(), intersection.getHeight(), color);
-		}
-		else if (intersection.getWidth() > 1 && intersection.getHeight() == 1) {
-			strokeHorizontalLine(intersection.getPosition(), intersection.getWidth(), color);
-		}
-		else {
-			setPixelNative(intersection.getPosition(), color);
-		}
+	void Renderer::putImage(const Rectangle& bounds, const Image* image) {
+		// Nothing here, must be implemented in a specific Renderer implementation
 	}
 
 	// #-#-#-#-
@@ -181,11 +154,6 @@ namespace YOBA {
 	void Renderer::fillQuad(const Point& topLeft, const Point& topRight, const Point& bottomRight, const Point& bottomLeft, const Color* color) {
 		fillTriangle(topLeft, topRight, bottomRight, color);
 		fillTriangle(topLeft, bottomLeft, bottomRight, color);
-	}
-
-	void Renderer::putImage(const Rectangle& bounds, const Image* image) {
-		if (getClip().intersects(bounds))
-			putImageNative(bounds, image);
 	}
 
 	// -------------------------------- Non-native rendering --------------------------------
@@ -348,15 +316,14 @@ namespace YOBA {
 		}
 		// Meh...
 		else {
-			const auto& clip = getClip();
-			const auto clipX2 = clip.getX2();
-			const auto clipY2 = clip.getY2();
+			const auto clipX2 = _clip.getX2();
+			const auto clipY2 = _clip.getY2();
 
 			if (
-				(from.getX() < clip.getX() && to.getX() < clip.getX())
+				(from.getX() < _clip.getX() && to.getX() < _clip.getX())
 				|| (from.getX() > clipX2 && to.getX() > clipX2)
 
-				|| (from.getY() < clip.getY() && to.getY() < clip.getY())
+				|| (from.getY() < _clip.getY() && to.getY() < _clip.getY())
 				|| (from.getY() > clipY2 && to.getY() > clipY2)
 			)
 				return;
@@ -1077,14 +1044,14 @@ namespace YOBA {
 		int32_t ddF_y = -2 * radius;
 		int32_t xe    = 0;
 		int32_t xs    = 0;
-		int32_t len   = 0;
+		int32_t len;
 
-		do
-		{
+		do {
 			while (f < 0) {
 				++xe;
 				f += (ddF_x += 2);
 			}
+
 			f += (ddF_y += 2);
 
 			if (xe-xs==1) {
@@ -1131,6 +1098,7 @@ namespace YOBA {
 					strokeHorizontalLine(Point(center.getX() - xe, center.getY() + radius), len, color);
 				}
 			}
+
 			xs = xe;
 		} while (xe < radius--);
 	}
@@ -1258,18 +1226,13 @@ namespace YOBA {
 		}
 	}
 
-	void Renderer::putText(const Point& position, const Font* font, const Color* color, const uint32_t codepoint) {
-		putText(position, font, 1, color, codepoint);
-	}
-
 	void Renderer::putText(const Point& position, const Font* font, const uint8_t fontScale, const Color* color, const uint32_t codepoint) {
-		const auto& clip = getClip();
-		const auto clipX2 = clip.getX2();
+		const auto clipX2 = _clip.getX2();
 
 		if (
 			position.getX() > clipX2
-			|| position.getY() > clip.getY2()
-			|| position.getY() + font->getLineHeight(fontScale) < clip.getY()
+			|| position.getY() > _clip.getY2()
+			|| position.getY() + font->getLineHeight(fontScale) < _clip.getY()
 			|| !color
 		)
 			return;
@@ -1279,7 +1242,7 @@ namespace YOBA {
 		if (glyphIndex >= 0) {
 			const auto glyph = font->getGlyphByIndex(glyphIndex);
 
-			if (position.getX() + font->getWidth(fontScale, glyph) < clip.getX())
+			if (position.getX() + font->getWidth(fontScale, glyph) < _clip.getX())
 				return;
 
 			putGlyph(
@@ -1296,15 +1259,18 @@ namespace YOBA {
 		}
 	}
 
+	void Renderer::putText(const Point& position, const Font* font, const Color* color, const uint32_t codepoint) {
+		putText(position, font, 1, color, codepoint);
+	}
+
 	void Renderer::putText(const Point& position, const Font* font, const uint8_t fontScale, const Color* color, const std::string_view text) {
-		const auto& clip = getClip();
-		const auto clipX2 = clip.getX2();
+		const auto clipX2 = _clip.getX2();
 
 		// Skipping rendering if text is obviously not in clip region
 		if (
 			position.getX() > clipX2
-			|| position.getY() > clip.getY2()
-			|| position.getY() + font->getLineHeight(fontScale) < clip.getY()
+			|| position.getY() > _clip.getY2()
+			|| position.getY() + font->getLineHeight(fontScale) < _clip.getY()
 			|| !color
 		)
 			return;
@@ -1336,7 +1302,7 @@ namespace YOBA {
 					glyphX2 = x + glyphWidth;
 
 					// Rendering current glyph only if it's in clip region
-					if (glyphX2 > clip.getX()) {
+					if (glyphX2 > _clip.getX()) {
 						putGlyph(
 							Point(x, y),
 							font,
