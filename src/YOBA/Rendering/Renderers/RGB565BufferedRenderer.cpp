@@ -109,16 +109,18 @@ namespace YOBA {
 		const auto clipX2 = _clip.getX2();
 		const auto clipY2 = _clip.getY2();
 
+		const auto imageWidth = image->getSize().getWidth();
+		const auto imageHeight = image->getSize().getHeight();
 		uint16_t imageY;
 		uint16_t imageX;
 
-		bool containsY;
 
 		auto frameBufferPtr = reinterpret_cast<uint16_t*>(_frameBuffer) + getPixelIndex(x, y);
-		const size_t frameBufferScanlineLength = _target->getSize().getWidth() - image->getSize().getWidth();
+		const size_t frameBufferLineStep = _target->getSize().getWidth() - imageWidth;
 
 		// With alpha
 		if (embeddedImage->getOptions() & EmbeddedImageOptions::alpha1Bit) {
+			bool containsY;
 			bool containsYX;
 
 			auto bitmapPtr = embeddedImage->getBitmap();
@@ -126,10 +128,10 @@ namespace YOBA {
 
 			// 0000 0000 | 0000 0000 | 0000 0000 | 0000 0000
 			// ---- ---- | ---- -+-- | ---- ---- | ---- -2--
-			for (imageY = 0; imageY < image->getSize().getHeight(); imageY++) {
+			for (imageY = 0; imageY < imageHeight; imageY++) {
 				containsY = y >= clipY1 && y <= clipY2;
 
-				for (imageX = 0; imageX < image->getSize().getWidth(); imageX++) {
+				for (imageX = 0; imageX < imageWidth; imageX++) {
 					containsYX = containsY && x >= clipX1 && x <= clipX2;
 
 					// Non-transparent
@@ -169,30 +171,36 @@ namespace YOBA {
 				x = bounds.getX();
 				y++;
 
-				frameBufferPtr += frameBufferScanlineLength;
+				frameBufferPtr += frameBufferLineStep;
 			}
 		}
 		// Without
 		else {
 			auto bitmapPtr = reinterpret_cast<const uint16_t*>(embeddedImage->getBitmap());
 
-			for (imageY = 0; imageY < image->getSize().getHeight(); imageY++) {
-				containsY = y >= clipY1 && y <= clipY2;
+			for (imageY = 0; imageY < imageHeight; imageY++) {
+				// Contains Y
+				if (y >= clipY1 && y <= clipY2) {
+					for (imageX = 0; imageX < imageWidth; imageX++) {
+						if (x >= clipX1 && x <= clipX2)
+							*frameBufferPtr = *bitmapPtr;
 
-				for (imageX = 0; imageX < image->getSize().getWidth(); imageX++) {
-					if (containsY && x >= clipX1 && x <= clipX2)
-						*frameBufferPtr = *bitmapPtr;
+						x++;
 
-					x++;
+						frameBufferPtr++;
+						bitmapPtr++;
+					}
 
-					frameBufferPtr++;
-					bitmapPtr++;
+					x = bounds.getX();
+				}
+				// Skipping image line
+				else {
+					bitmapPtr += imageWidth;
 				}
 
-				x = bounds.getX();
 				y++;
 
-				frameBufferPtr += frameBufferScanlineLength;
+				frameBufferPtr += frameBufferLineStep;
 			}
 		}
 	}
