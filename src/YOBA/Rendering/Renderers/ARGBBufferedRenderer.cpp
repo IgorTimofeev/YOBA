@@ -233,10 +233,10 @@ namespace YOBA {
 		auto x = bounds.getX();
 		auto y = bounds.getY();
 
+		const auto imageWidth = image->getSize().getWidth();
+		const auto imageHeight = image->getSize().getHeight();
 		uint16_t imageY;
 		uint16_t imageX;
-
-		bool containsY;
 
 		const auto clipX1 = _clip.getX();
 		const auto clipY1 = _clip.getY();
@@ -244,22 +244,25 @@ namespace YOBA {
 		const auto clipY2 = _clip.getY2();
 
 		auto frameBufferPtr = _frameBuffer + getPixelIndex(x, y) * 3;
-		const auto frameBufferScanlineLength = (getTarget()->getSize().getWidth() - image->getSize().getWidth()) * 3;
+		const auto frameBufferLineStep = (getTarget()->getSize().getWidth() - imageWidth) * 3;
 
 		auto bitmapPtr = embeddedImage->getBitmap();
 
 		// With alpha
 		if (embeddedImage->getOptions() & EmbeddedImageOptions::alpha8Bit) {
 			uint8_t bitmapBitIndex = 0;
+
+			bool containsY;
 			bool containsYX;
+
 			uint8_t alpha;
 			uint32_t value24Bit;
 			uint8_t* value24BitPtr;
 
-			for (imageY = 0; imageY < image->getSize().getHeight(); imageY++) {
+			for (imageY = 0; imageY < imageHeight; imageY++) {
 				containsY = y >= clipY1 && y <= clipY2;
 
-				for (imageX = 0; imageX < image->getSize().getWidth(); imageX++) {
+				for (imageX = 0; imageX < imageWidth; imageX++) {
 					containsYX = containsY && x >= clipX1 && x <= clipX2;
 
 					// 0x00 => alpha < 0xFF
@@ -320,28 +323,36 @@ namespace YOBA {
 				x = bounds.getX();
 				y++;
 
-				frameBufferPtr += frameBufferScanlineLength;
+				frameBufferPtr += frameBufferLineStep;
 			}
 		}
 		// Without
 		else {
-			for (imageY = 0; imageY < image->getSize().getHeight(); imageY++) {
-				containsY = y >= clipY1 && y <= clipY2;
+			for (imageY = 0; imageY < imageHeight; imageY++) {
+				// Contains Y
+				if (y >= clipY1 && y <= clipY2) {
+					for (imageX = 0; imageX < imageWidth; imageX++) {
+						// Contains X
+						if (x >= clipX1 && x <= clipX2)
+							std::memcpy(frameBufferPtr, bitmapPtr, 3);
 
-				for (imageX = 0; imageX < image->getSize().getWidth(); imageX++) {
-					if (containsY && x >= clipX1 && x <= clipX2)
-						std::memcpy(frameBufferPtr, bitmapPtr, 3);
+						x++;
 
-					x++;
+						frameBufferPtr += 3;
+						bitmapPtr += 3;
+					}
 
-					frameBufferPtr += 3;
-					bitmapPtr += 3;
+					x = bounds.getX();
+				}
+				// Skipping image line
+				else {
+					frameBufferPtr += imageWidth * 3;
+					bitmapPtr += imageWidth * 3;
 				}
 
-				x = bounds.getX();
 				y++;
 
-				frameBufferPtr += frameBufferScanlineLength;
+				frameBufferPtr += frameBufferLineStep;
 			}
 		}
 	}

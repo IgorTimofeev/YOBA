@@ -114,7 +114,6 @@ namespace YOBA {
 		uint16_t imageY;
 		uint16_t imageX;
 
-
 		auto frameBufferPtr = reinterpret_cast<uint16_t*>(_frameBuffer) + getPixelIndex(x, y);
 		const size_t frameBufferLineStep = _target->getSize().getWidth() - imageWidth;
 
@@ -182,6 +181,7 @@ namespace YOBA {
 				// Contains Y
 				if (y >= clipY1 && y <= clipY2) {
 					for (imageX = 0; imageX < imageWidth; imageX++) {
+						// Contains X
 						if (x >= clipX1 && x <= clipX2)
 							*frameBufferPtr = *bitmapPtr;
 
@@ -195,11 +195,11 @@ namespace YOBA {
 				}
 				// Skipping image line
 				else {
+					frameBufferPtr += imageWidth;
 					bitmapPtr += imageWidth;
 				}
 
 				y++;
-
 				frameBufferPtr += frameBufferLineStep;
 			}
 		}
