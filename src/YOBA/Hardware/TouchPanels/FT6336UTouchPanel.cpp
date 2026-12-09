@@ -45,9 +45,12 @@ namespace YOBA {
 
 		if (_RSTPin >= 0) {
 			GPIO::setMode(_RSTPin, GPIO::PinMode::output);
+
 			GPIO::write(_RSTPin, false);
 			Timer::delayMs(10);
+
 			GPIO::write(_RSTPin, true);
+			Timer::delayMs(10);
 		}
 
 		// Do we need some delay? Hmmm
@@ -55,7 +58,7 @@ namespace YOBA {
 	}
 
 	FT6336UDeviceMode FT6336UTouchPanel::readDeviceMode() const {
-		const auto value = (readByte(ADDR_DEVICE_MODE) & 0x70) >> 4;
+		const auto value = (readByte(DEVICE_MODE) & 0x70) >> 4;
 
 		return value == 0b000 ? FT6336UDeviceMode::workingMode : FT6336UDeviceMode::factoryMode;
 	}
@@ -63,204 +66,200 @@ namespace YOBA {
 	void FT6336UTouchPanel::writeDeviceMode(const FT6336UDeviceMode mode) const {
 		const auto value = mode == FT6336UDeviceMode::workingMode ? 0b000 : 0b100;
 
-		writeByte(ADDR_DEVICE_MODE, (value & 0x07) << 4);
+		writeByte(DEVICE_MODE, (value & 0x07) << 4);
 	}
 
 	uint8_t FT6336UTouchPanel::readGestureID() const {
-		return readByte(ADDR_GESTURE_ID);
+		return readByte(GEST_ID);
 	}
 
 	uint8_t FT6336UTouchPanel::readTDStatus() const {
-		return readByte(ADDR_TD_STATUS);
+		return readByte(TD_STATUS);
 	}
 
 	uint8_t FT6336UTouchPanel::readTouchNumber() const {
-		return readByte(ADDR_TD_STATUS) & 0x0F;
+		return readByte(TD_STATUS) & 0x0F;
 	}
 
 // Touch 1 functions
 	uint16_t FT6336UTouchPanel::readTouch1X() const {
 		uint8_t buffer[2];
-		buffer[0] = readByte(ADDR_TOUCH1_X);
-		buffer[1] = readByte(ADDR_TOUCH1_X + 1);
+		buffer[0] = readByte(TOUCH1_XH);
+		buffer[1] = readByte(TOUCH1_XL);
 
 		return (buffer[0] & 0x0f) << 8 | buffer[1];
 	}
 
 	uint16_t FT6336UTouchPanel::readTouch1Y() const {
 		uint8_t buffer[2];
-		buffer[0] = readByte(ADDR_TOUCH1_Y);
-		buffer[1] = readByte(ADDR_TOUCH1_Y + 1);
+		buffer[0] = readByte(TOUCH1_YH);
+		buffer[1] = readByte(TOUCH1_YL);
 
 		return (buffer[0] & 0x0f) << 8 | buffer[1];
 	}
 
 	uint8_t FT6336UTouchPanel::readTouch1Event() const {
-		return readByte(ADDR_TOUCH1_EVENT) >> 6;
+		return readByte(TOUCH1_XH) >> 6;
 	}
 
 	uint8_t FT6336UTouchPanel::readTouch1ID() const {
-		return readByte(ADDR_TOUCH1_ID) >> 4;
+		return readByte(TOUCH1_YH) >> 4;
 	}
 
 	uint8_t FT6336UTouchPanel::readTouch1Weight() const {
-		return readByte(ADDR_TOUCH1_WEIGHT);
+		return readByte(TOUCH1_WEIGHT);
 	}
 
 	uint8_t FT6336UTouchPanel::readTouch1Misc() const {
-		return readByte(ADDR_TOUCH1_MISC) >> 4;
+		return readByte(TOUCH1_MISC) >> 4;
 	}
 
 // Touch 2 functions
 	uint16_t FT6336UTouchPanel::readTouch2X() const {
 		uint8_t buffer[2];
-		buffer[0] = readByte(ADDR_TOUCH2_X);
-		buffer[1] = readByte(ADDR_TOUCH2_X + 1);
+		buffer[0] = readByte(TOUCH2_XH);
+		buffer[1] = readByte(TOUCH2_XL);
 
 		return (buffer[0] & 0x0f) << 8 | buffer[1];
 	}
 
 	uint16_t FT6336UTouchPanel::readTouch2Y() const {
 		uint8_t buffer[2];
-		buffer[0] = readByte(ADDR_TOUCH2_Y);
-		buffer[1] = readByte(ADDR_TOUCH2_Y + 1);
+		buffer[0] = readByte(TOUCH2_YH);
+		buffer[1] = readByte(TOUCH2_YL);
 
 		return (buffer[0] & 0x0f) << 8 | buffer[1];
 	}
 
 	uint8_t FT6336UTouchPanel::readTouch2Event() const {
-		return readByte(ADDR_TOUCH2_EVENT) >> 6;
+		return readByte(TOUCH2_XH) >> 6;
 	}
 
 	uint8_t FT6336UTouchPanel::readTouch2ID() const {
-		return readByte(ADDR_TOUCH2_ID) >> 4;
+		return readByte(TOUCH2_YH) >> 4;
 	}
 
 	uint8_t FT6336UTouchPanel::readTouch2Weight() const {
-		return readByte(ADDR_TOUCH2_WEIGHT);
+		return readByte(TOUCH2_WEIGHT);
 	}
 
 	uint8_t FT6336UTouchPanel::readTouch2Misc() const {
-		return readByte(ADDR_TOUCH2_MISC) >> 4;
+		return readByte(TOUCH2_MISC) >> 4;
 	}
 
-// Mode Parameter Register
+	// Mode Parameter Register
 	uint8_t FT6336UTouchPanel::readTouchThreshold() const {
-		return readByte(ADDR_THRESHOLD);
+		return readByte(ID_G_THGROUP);
 	}
 
 	uint8_t FT6336UTouchPanel::readFilterCoefficient() const {
-		return readByte(ADDR_FILTER_COE);
+		return readByte(ID_G_THDIFF);
 	}
 
-	FT6336UCtrlMode FT6336UTouchPanel::readCtrlMode() const {
-		return readByte(ADDR_CTRL) == 0 ? FT6336UCtrlMode::keepActiveMode : FT6336UCtrlMode::switchToMonitorMode;
+	FT6336UPowerControlMode FT6336UTouchPanel::readPowerControlMode() const {
+		return readByte(ID_G_CTRL) == 0 ? FT6336UPowerControlMode::keepActiveMode : FT6336UPowerControlMode::switchToMonitorMode;
 	}
 
-	void FT6336UTouchPanel::writeCtrlMode(const FT6336UCtrlMode mode) const {
-		writeByte(ADDR_CTRL, mode == FT6336UCtrlMode::keepActiveMode ? 0 : 1);
+	void FT6336UTouchPanel::writePowerCtrlMode(const FT6336UPowerControlMode mode) const {
+		writeByte(ID_G_CTRL, mode == FT6336UPowerControlMode::keepActiveMode ? 0 : 1);
 	}
 
 	uint8_t FT6336UTouchPanel::readTimePeriodEnterMonitor() const {
-		return readByte(ADDR_TIME_ENTER_MONITOR);
+		return readByte(ID_G_TIME_ENTER_MONITOR);
 	}
 
-	uint8_t FT6336UTouchPanel::readActiveRate() const {
-		return readByte(ADDR_ACTIVE_MODE_RATE);
+	uint8_t FT6336UTouchPanel::readActivePeriod() const {
+		return readByte(ID_G_PERIODACTIVE);
 	}
 
-	uint8_t FT6336UTouchPanel::readMonitorRate() const {
-		return readByte(ADDR_MONITOR_MODE_RATE);
+	uint8_t FT6336UTouchPanel::readMonitorPeriod() const {
+		return readByte(ID_G_PERIODMONITOR);
 	}
 
-// Gesture Parameters
+	// Gesture Parameters
 	uint8_t FT6336UTouchPanel::readRadianValue() const {
-		return readByte(ADDR_RADIAN_VALUE);
+		return readByte(ID_G_RADIAN_VALUE);
 	}
 
 	void FT6336UTouchPanel::writeRadianValue(const uint8_t val) const {
-		writeByte(ADDR_RADIAN_VALUE, val);
+		writeByte(ID_G_RADIAN_VALUE, val);
 	}
 
 	uint8_t FT6336UTouchPanel::readOffsetLeftRight() const {
-		return readByte(ADDR_OFFSET_LEFT_RIGHT);
+		return readByte(ID_G_L_R_OFFSET);
 	}
 
 	void FT6336UTouchPanel::writeOffsetLeftRight(const uint8_t val) const {
-		writeByte(ADDR_OFFSET_LEFT_RIGHT, val);
+		writeByte(ID_G_L_R_OFFSET, val);
 	}
 
 	uint8_t FT6336UTouchPanel::readOffsetUpDown() const {
-		return readByte(ADDR_OFFSET_UP_DOWN);
+		return readByte(ID_G_U_D_OFFSET);
 	}
 
 	void FT6336UTouchPanel::writeOffsetUpDown(const uint8_t val) const {
-		writeByte(ADDR_OFFSET_UP_DOWN, val);
+		writeByte(ID_G_U_D_OFFSET, val);
 	}
 
 	uint8_t FT6336UTouchPanel::readDistanceLeftRight() const {
-		return readByte(ADDR_DISTANCE_LEFT_RIGHT);
+		return readByte(ID_G_DISTANCE_LEFT_RIGHT);
 	}
 
 	void FT6336UTouchPanel::writeDistanceLeftRight(const uint8_t val) const {
-		writeByte(ADDR_DISTANCE_LEFT_RIGHT, val);
+		writeByte(ID_G_DISTANCE_LEFT_RIGHT, val);
 	}
 
 	uint8_t FT6336UTouchPanel::readDistanceUpDown() const {
-		return readByte(ADDR_DISTANCE_UP_DOWN);
+		return readByte(ID_G_DISTANCE_UP_DOWN);
 	}
 
 	void FT6336UTouchPanel::writeDistanceUpDown(const uint8_t val) const {
-		writeByte(ADDR_DISTANCE_UP_DOWN, val);
+		writeByte(ID_G_DISTANCE_UP_DOWN, val);
 	}
 
 	uint8_t FT6336UTouchPanel::readDistanceZoom() const {
-		return readByte(ADDR_DISTANCE_ZOOM);
+		return readByte(ID_G_ZOOM_DIS_SQR);
 	}
 
 	void FT6336UTouchPanel::writeDistanceZoom(const uint8_t val) const {
-		writeByte(ADDR_DISTANCE_ZOOM, val);
+		writeByte(ID_G_ZOOM_DIS_SQR, val);
 	}
 
 // System Information
 	uint16_t FT6336UTouchPanel::readLibraryVersion() const {
 		uint8_t buffer[2];
-		buffer[0] = readByte(ADDR_LIBRARY_VERSION_H);
-		buffer[1] = readByte(ADDR_LIBRARY_VERSION_L);
+		buffer[0] = readByte(ID_G_LIB_VERSION_H);
+		buffer[1] = readByte(ID_G_LIB_VERSION_L);
 
 		return ((buffer[0] & 0x0f) << 8) | buffer[1];
 	}
 
 	uint8_t FT6336UTouchPanel::readChipID() const {
-		return readByte(ADDR_CHIP_ID);
+		return readByte(ID_G_CIPHER);
 	}
 
 	FT6336UGMode FT6336UTouchPanel::readGMode() const {
-		return readByte(ADDR_G_MODE) == 0 ? FT6336UGMode::pollingMode : FT6336UGMode::triggerMode;
+		return readByte(ID_G_MODE) == 0 ? FT6336UGMode::pollingMode : FT6336UGMode::triggerMode;
 	}
 
 	void FT6336UTouchPanel::writeGMode(const FT6336UGMode mode) const {
-		writeByte(ADDR_G_MODE, mode == FT6336UGMode::pollingMode ? 0 : 1);
+		writeByte(ID_G_MODE, mode == FT6336UGMode::pollingMode ? 0 : 1);
 	}
 
 	uint8_t FT6336UTouchPanel::readPWRMode() const {
-		return readByte(ADDR_POWER_MODE);
+		return readByte(ID_G_PMODE);
 	}
 
 	uint8_t FT6336UTouchPanel::readFirmwareID() const {
-		return readByte(ADDR_FIRMARE_ID);
+		return readByte(ID_G_FIRMID);
 	}
 
 	uint8_t FT6336UTouchPanel::readFocaltechID() const {
-		return readByte(ADDR_FOCALTECH_ID);
+		return readByte(ID_G_FT5201ID);
 	}
 
 	uint8_t FT6336UTouchPanel::readReleaseCodeID() const {
-		return readByte(ADDR_RELEASE_CODE_ID);
-	}
-
-	uint8_t FT6336UTouchPanel::readState() const {
-		return readByte(ADDR_STATE);
+		return readByte(ID_G_RELEASE_CODE_ID);
 	}
 
 	uint8_t FT6336UTouchPanel::readByte(const uint8_t addr) const {
