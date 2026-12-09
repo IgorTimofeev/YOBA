@@ -24,7 +24,8 @@
 #elif defined(WIN32)
 	#define YOBA_SYSTEM_DESKTOP
 
-	#include <YOBA/System/Desktop.hpp>
+	#include <YOBA/System/Desktop/Memory.hpp>
+	#include <YOBA/System/Desktop/Timer.hpp>
 #endif
 
 // SFML
