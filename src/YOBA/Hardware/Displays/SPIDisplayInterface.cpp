@@ -62,6 +62,10 @@ namespace YOBA {
 		return _SPIDevice.getMaxTransferSize();
 	}
 
+	bool SPIDisplayInterface::waitAll() {
+		return _SPIDevice.waitAll();
+	}
+
 	bool SPIDisplayInterface::write(const uint8_t data) {
 		return _SPIDevice.write(data);
 	}

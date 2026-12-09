@@ -77,6 +77,8 @@ namespace YOBA {
 			SPIDevice& getSPIDevice();
 
 			size_t getMaxTransferSize() const override;
+
+			bool waitAll() override;
 			bool write(const uint8_t data) override;
 			bool write(const std::span<const uint8_t> data) override;
 			bool writeCommand(const uint8_t command) override;

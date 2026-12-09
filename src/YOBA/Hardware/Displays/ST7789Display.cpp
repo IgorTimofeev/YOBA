@@ -32,6 +32,8 @@ namespace YOBA {
 		uint8_t data[14];
 
 		_interface->writeCommand(COMMAND_SLPOUT); // Sleep out
+		_interface->waitAll();
+
 		Timer::delayMs(10);
 
 		_interface->writeCommand(COMMAND_NORON); // Normal display mode on
@@ -150,6 +152,8 @@ namespace YOBA {
 		data[3] = 0x3F;
 		_interface->writeCommand(COMMAND_RASET);
 		_interface->write({ data, 4 });
+
+		_interface->waitAll();
 	}
 
 	void ST7789Display::onRotationChanged() {
@@ -198,6 +202,8 @@ namespace YOBA {
 	}
 
 	void ST7789Display::flush(const Rectangle& bounds, const std::span<const uint8_t> pixelData) {
+		_interface->waitAll();
+
 		_interface->flush(
 			this,
 			bounds,

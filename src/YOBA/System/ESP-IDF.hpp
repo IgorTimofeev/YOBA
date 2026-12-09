@@ -32,8 +32,11 @@ namespace YOBA {
 		public:
 			static void reallocate(
 				uint8_t*& buffer,
-				const size_t length,
-				const bool usePSRAM
+				const size_t length
+
+				#ifdef YOBA_SYSTEM_PSRAM
+					, const bool usePSRAM
+				#endif
 			);
 	};
 
@@ -66,9 +69,13 @@ namespace YOBA {
 			);
 
 			size_t getMaxTransferSize() const;
-			bool write(uint8_t data) const;
-			bool write(std::span<const uint8_t> data) const;
-			bool writeCommand(const uint8_t command) const;
+
+			bool waitOne();
+			bool waitAll();
+
+			bool write(uint8_t data);
+			bool write(std::span<const uint8_t> data);
+			bool writeCommand(const uint8_t command);
 
 		private:
 			int8_t _DCPin {};
@@ -79,7 +86,18 @@ namespace YOBA {
 			static IRAM_ATTR void DCTransactionPreCallback(spi_transaction_t* transaction);
 			static IRAM_ATTR void DCTransactionPostCallback(spi_transaction_t* transaction);
 
-			inline bool writeByteInternal(const uint8_t data, const int8_t DCValue) const;
+			// Ring buffer for async transactions
+			constexpr static uint8_t _maxAsyncTransactionCount = 8;
+			spi_transaction_t asyncTransactions[_maxAsyncTransactionCount] {};
+			uint8_t _asyncTransactionHead = 0;
+			uint8_t _asyncTransactionCount = 0;
+
+			bool waitOneUnchecked();
+			bool waitOneIfLimitReached();
+
+			spi_transaction_t* prepareNextTransaction();
+			bool enqueueTransaction(spi_transaction_t*);
+			bool enqueueByte(uint8_t data, intptr_t user);
 	};
 
 	class I2CDevice {
