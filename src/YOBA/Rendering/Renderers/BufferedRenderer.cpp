@@ -63,9 +63,6 @@ namespace YOBA {
 	}
 
 	void BufferedRenderer::swapFrameBuffers() {
-		if (!_useDoubleBuffering)
-			return;
-
 		std::swap(_frameBuffers[0], _frameBuffers[1]);
 	}
 
@@ -114,7 +111,7 @@ namespace YOBA {
 				{ getCurrentFrameBuffer(), _frameBufferLength }
 			);
 
-			// Waiting for flush instantly
+			// Waiting until frame is flushed
 			_target->waitForFlush();
 		}
 	}

@@ -204,7 +204,7 @@ namespace YOBA {
 	}
 
 	void ST7789Display::flush(const Rectangle& bounds, const std::span<const uint8_t> pixelData) {
-		_interface->flush(
+		_interface->writeByChunks(
 			this,
 			bounds,
 			pixelData,

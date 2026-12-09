@@ -33,7 +33,7 @@ namespace YOBA {
 		Timer::delayMs(delayAfterHighMs);
 	}
 
-	void DisplayInterface::flush(
+	void DisplayInterface::writeByChunks(
 		const Display* display,
 		const Rectangle& bounds,
 		const std::span<const uint8_t> pixelData,

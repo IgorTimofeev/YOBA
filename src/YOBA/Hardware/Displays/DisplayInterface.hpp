@@ -31,7 +31,7 @@ namespace YOBA {
 			virtual bool write(const std::span<const uint8_t> data) = 0;
 			virtual bool writeCommand(const uint8_t command) = 0;
 
-			virtual void flush(
+			virtual void writeByChunks(
 				const Display* display,
 				const Rectangle& bounds,
 				const std::span<const uint8_t> pixelData,
