@@ -1,10 +1,5 @@
-/**************************************************************************/
-/*!
-  @file     FT6336U.h
-  Author: Atsushi Sasaki(https://github.com/aselectroworks)
-  License: MIT (see LICENSE)
-*/
-/**************************************************************************/
+// Based on Atsushi Sasaki's work for Arduino: https://github.com/aselectroworks/Arduino-FT6336U
+// Rewritten with datasheet-accurate regmap and sequential data reading
 
 #pragma once
 
@@ -13,15 +8,16 @@
 #ifdef YOBA_SYSTEM_I2C
 
 #include <cstdint>
+#include <span>
 
 #include <YOBA/Hardware/TouchPanels/TouchPanel.hpp>
-#include <YOBA/Hardware/TouchPanels/TouchPoint.hpp>
 
 #include <YOBA/System.hpp>
 #include <YOBA/Core/Vector2.hpp>
-#include <YOBA/Rendering/Targets/RenderingTarget.hpp>
 
 namespace YOBA {
+	class RenderingTarget;
+
 	enum class FT6336UGMode : uint8_t {
 		pollingMode,
 		triggerMode
@@ -53,17 +49,35 @@ namespace YOBA {
 
 			void tick() override;
 
-			FT6336UDeviceMode readDeviceMode() const;
-			void writeDeviceMode(FT6336UDeviceMode mode) const;
-			uint8_t readGestureID() const;
-			uint8_t readTDStatus() const;
-			uint8_t readTouchNumber() const;
+			// -------------------------------- Power --------------------------------
+
+			FT6336UPowerControlMode readPowerControlMode() const;
+			void writePowerCtrlMode(FT6336UPowerControlMode mode) const;
+			uint8_t readTimePeriodEnterMonitor() const;
+			uint8_t readActivePeriod() const;
+			uint8_t readMonitorPeriod() const;
+
+			// -------------------------------- Threshold --------------------------------
+
+			uint8_t readTouchDetectThreshold() const;
+			// Factory default value: 15
+			void writeTouchDetectThreshold(uint8_t value) const;
+
+			uint8_t readTouchDifferentialThreshold() const;
+			// Factory default value: 160
+			void writeTouchDifferentialThreshold(uint8_t value) const;
+
+			// -------------------------------- Touch 1 --------------------------------
+
 			uint16_t readTouch1X() const;
 			uint16_t readTouch1Y() const;
 			uint8_t readTouch1Event() const;
 			uint8_t readTouch1ID() const;
 			uint8_t readTouch1Weight() const;
 			uint8_t readTouch1Misc() const;
+
+			// -------------------------------- Touch 2 --------------------------------
+
 			uint16_t readTouch2X() const;
 			uint16_t readTouch2Y() const;
 			uint8_t readTouch2Event() const;
@@ -71,30 +85,32 @@ namespace YOBA {
 			uint8_t readTouch2Weight() const;
 			uint8_t readTouch2Misc() const;
 
-			// Mode Parameter Register
-			uint8_t readTouchThreshold() const;
-			uint8_t readFilterCoefficient() const;
-			FT6336UPowerControlMode readPowerControlMode() const;
-			void writePowerCtrlMode(FT6336UPowerControlMode mode) const;
-			uint8_t readTimePeriodEnterMonitor() const;
-			uint8_t readActivePeriod() const;
-			uint8_t readMonitorPeriod() const;
+			// -------------------------------- Gestures --------------------------------
 
-			// Gestures
 			uint8_t readRadianValue() const;
 			void writeRadianValue(uint8_t val) const;
+
 			uint8_t readOffsetLeftRight() const;
 			void writeOffsetLeftRight(uint8_t val) const;
+
 			uint8_t readOffsetUpDown() const;
 			void writeOffsetUpDown(uint8_t val) const;
+
 			uint8_t readDistanceLeftRight() const;
 			void writeDistanceLeftRight(uint8_t val) const;
+
 			uint8_t readDistanceUpDown() const;
 			void writeDistanceUpDown(uint8_t val) const;
+
 			uint8_t readDistanceZoom() const;
 			void writeDistanceZoom(uint8_t val) const;
 
-			// System Information
+			// -------------------------------- Hardware shit --------------------------------
+
+			FT6336UDeviceMode readDeviceMode() const;
+			void writeDeviceMode(FT6336UDeviceMode mode) const;
+			uint8_t readGestureID() const;
+			uint8_t readTDStatus() const;
 			uint16_t readLibraryVersion() const;
 			uint8_t readChipID() const;
 			FT6336UGMode readGMode() const;
@@ -109,25 +125,51 @@ namespace YOBA {
 			int8_t _RSTPin = 0;
 			uint8_t _INTPin = 0;
 
-			uint8_t readByte(uint8_t addr) const;
-			void writeByte(uint8_t addr, uint8_t data) const;
+			// -------------------------------- Interrupts --------------------------------
 
 			volatile bool _interrupted = false;
 			static IRAM_ATTR void interruptHandler(void* args);
 
-			TouchPoint _touchPoints[2] {
+			// -------------------------------- I/O --------------------------------
+
+			uint8_t readByte(uint8_t reg) const;
+			void writeByte(uint8_t reg, uint8_t data) const;
+			void read(const uint8_t addr, const std::span<uint8_t> buffer) const;
+
+			// -------------------------------- Touch data processing --------------------------------
+
+			class TouchData {
+				public:
+					bool isDown;
+					uint8_t ID;
+					Point position;
+			};
+
+			Point _prevTouchPositions[2] {
 				{},
 				{}
 			};
 
-			bool _wasTouched = false;
-			bool _wasPinched = false;
+			bool _isPointerDown = false;
+			bool _isPinchDown = false;
 
-			Point readOrientedPoint1(const RenderingTarget* target) const;
-			Point readOrientedPoint2(const RenderingTarget* target) const;
-			
+			static uint16_t getTouchCoordinateFromRawData(const uint8_t* data);
+
+			// 0: Press down
+			// 1: Lift up
+			// 2: Contact
+			// 3: No event
+			static uint8_t getTouchEventFromRawData(const uint8_t touchXH);
+
+			static uint8_t getTouchIDFromRawData(const uint8_t touchYH);
+			static void getTouchDataFromRawData(const RenderingTarget* renderingTarget, const uint8_t* data, TouchData& touchData);
+			uint16_t readCoordinate(const uint8_t regH) const;
+			void readTouchDataInBatch(const RenderingTarget* renderingTarget, TouchData& touchData1,  TouchData& touchData2) const;
+
+			// -------------------------------- Commands & registers --------------------------------
+
 			// Control & status
-			constexpr static uint8_t DEVICE_MODE              = 0b0000'0000; // 0x00 (в док. опечатка DEVIDE_MODE)
+			constexpr static uint8_t DEVICE_MODE              = 0b0000'0000; // 0x00
 			constexpr static uint8_t GEST_ID                  = 0b0000'0001; // 0x01
 			constexpr static uint8_t TD_STATUS                = 0b0000'0010; // 0x02
 
@@ -158,7 +200,7 @@ namespace YOBA {
 			constexpr static uint8_t ID_G_THTEMP              = 0b1000'0100; // 0x84
 			constexpr static uint8_t ID_G_THDIFF              = 0b1000'0101; // 0x85
 
-			// Power & sample rate
+			// Power & sampling rate
 			constexpr static uint8_t ID_G_CTRL                = 0b1000'0110; // 0x86
 			constexpr static uint8_t ID_G_TIME_ENTER_MONITOR  = 0b1000'0111; // 0x87
 			constexpr static uint8_t ID_G_PERIODACTIVE        = 0b1000'1000; // 0x88
@@ -205,13 +247,12 @@ namespace YOBA {
 			constexpr static uint8_t ID_G_DRAW_LINE_TH        = 0b1010'1110; // 0xAE
 			constexpr static uint8_t ID_G_RELEASE_CODE_ID     = 0b1010'1111; // 0xAF
 
-			// Reserved (0xB0-0xB1 duplicated with mistake?)
+			// Reserved (are 0xB0-0xB1 duplicated by mistake?)
 			// 0xB0 (0b1011'0000) .. 0xFD (0b1111'1101)
 
 			// Logging
 			constexpr static uint8_t LOG_MSG_CNT              = 0b1111'1110; // 0xFE
 			constexpr static uint8_t LOG_CUR_CHA              = 0b1111'1111; // 0xFF
-
 	};
 }
 

@@ -1,20 +1,15 @@
-/**************************************************************************/
-/*!
-  @file     FT6336U.cpp
-  Author: Atsushi Sasaki (https://github.com/aselectroworks)
-  License: MIT (see LICENSE)
-*/
-/**************************************************************************/
-
 #include <YOBA/System.hpp>
 
 #ifdef YOBA_SYSTEM_I2C
+
+#include <array>
 
 #include <YOBA/System.hpp>
 #include <YOBA/UI/Application.hpp>
 #include <YOBA/Core/Events/PointerEvent.hpp>
 #include <YOBA/Core/Events/PinchEvent.hpp>
 
+#include <YOBA/Rendering/Targets/RenderingTarget.hpp>
 #include <YOBA/Hardware/TouchPanels/FT6336UTouchPanel.hpp>
 
 namespace YOBA {
@@ -55,6 +50,9 @@ namespace YOBA {
 
 		// Do we need some delay? Hmmm
 		// sleep(500);
+
+		// ESP_LOGI("FT", "touch detect thr: %d", readTouchDetectThreshold());
+		// ESP_LOGI("FT", "touch coord dif thr: %d", readTouchDifferentialThreshold());
 	}
 
 	FT6336UDeviceMode FT6336UTouchPanel::readDeviceMode() const {
@@ -77,33 +75,20 @@ namespace YOBA {
 		return readByte(TD_STATUS);
 	}
 
-	uint8_t FT6336UTouchPanel::readTouchNumber() const {
-		return readByte(TD_STATUS) & 0x0F;
-	}
-
-// Touch 1 functions
 	uint16_t FT6336UTouchPanel::readTouch1X() const {
-		uint8_t buffer[2];
-		buffer[0] = readByte(TOUCH1_XH);
-		buffer[1] = readByte(TOUCH1_XL);
-
-		return (buffer[0] & 0x0f) << 8 | buffer[1];
+		return readCoordinate(TOUCH1_XH);
 	}
 
 	uint16_t FT6336UTouchPanel::readTouch1Y() const {
-		uint8_t buffer[2];
-		buffer[0] = readByte(TOUCH1_YH);
-		buffer[1] = readByte(TOUCH1_YL);
-
-		return (buffer[0] & 0x0f) << 8 | buffer[1];
+		return readCoordinate(TOUCH1_YH);
 	}
 
 	uint8_t FT6336UTouchPanel::readTouch1Event() const {
-		return readByte(TOUCH1_XH) >> 6;
+		return getTouchEventFromRawData(readByte(TOUCH1_XH));
 	}
 
 	uint8_t FT6336UTouchPanel::readTouch1ID() const {
-		return readByte(TOUCH1_YH) >> 4;
+		return getTouchIDFromRawData(readByte(TOUCH1_YH));
 	}
 
 	uint8_t FT6336UTouchPanel::readTouch1Weight() const {
@@ -114,29 +99,20 @@ namespace YOBA {
 		return readByte(TOUCH1_MISC) >> 4;
 	}
 
-// Touch 2 functions
 	uint16_t FT6336UTouchPanel::readTouch2X() const {
-		uint8_t buffer[2];
-		buffer[0] = readByte(TOUCH2_XH);
-		buffer[1] = readByte(TOUCH2_XL);
-
-		return (buffer[0] & 0x0f) << 8 | buffer[1];
+		return readCoordinate(TOUCH2_XH);
 	}
 
 	uint16_t FT6336UTouchPanel::readTouch2Y() const {
-		uint8_t buffer[2];
-		buffer[0] = readByte(TOUCH2_YH);
-		buffer[1] = readByte(TOUCH2_YL);
-
-		return (buffer[0] & 0x0f) << 8 | buffer[1];
+		return readCoordinate(TOUCH2_YH);
 	}
 
 	uint8_t FT6336UTouchPanel::readTouch2Event() const {
-		return readByte(TOUCH2_XH) >> 6;
+		return getTouchEventFromRawData(readByte(TOUCH2_XH));
 	}
 
 	uint8_t FT6336UTouchPanel::readTouch2ID() const {
-		return readByte(TOUCH2_YH) >> 4;
+		return getTouchIDFromRawData(readByte(TOUCH2_YH));
 	}
 
 	uint8_t FT6336UTouchPanel::readTouch2Weight() const {
@@ -147,13 +123,20 @@ namespace YOBA {
 		return readByte(TOUCH2_MISC) >> 4;
 	}
 
-	// Mode Parameter Register
-	uint8_t FT6336UTouchPanel::readTouchThreshold() const {
+	uint8_t FT6336UTouchPanel::readTouchDetectThreshold() const {
 		return readByte(ID_G_THGROUP);
 	}
 
-	uint8_t FT6336UTouchPanel::readFilterCoefficient() const {
+	void FT6336UTouchPanel::writeTouchDetectThreshold(const uint8_t value) const {
+		writeByte(ID_G_THGROUP, value);
+	}
+
+	uint8_t FT6336UTouchPanel::readTouchDifferentialThreshold() const {
 		return readByte(ID_G_THDIFF);
+	}
+
+	void FT6336UTouchPanel::writeTouchDifferentialThreshold(const uint8_t value) const {
+		writeByte(ID_G_THDIFF, value);
 	}
 
 	FT6336UPowerControlMode FT6336UTouchPanel::readPowerControlMode() const {
@@ -225,13 +208,13 @@ namespace YOBA {
 		writeByte(ID_G_ZOOM_DIS_SQR, val);
 	}
 
-// System Information
+	// System Information
 	uint16_t FT6336UTouchPanel::readLibraryVersion() const {
 		uint8_t buffer[2];
 		buffer[0] = readByte(ID_G_LIB_VERSION_H);
 		buffer[1] = readByte(ID_G_LIB_VERSION_L);
 
-		return ((buffer[0] & 0x0f) << 8) | buffer[1];
+		return ((buffer[0] & 0x0F) << 8) | buffer[1];
 	}
 
 	uint8_t FT6336UTouchPanel::readChipID() const {
@@ -262,42 +245,73 @@ namespace YOBA {
 		return readByte(ID_G_RELEASE_CODE_ID);
 	}
 
-	uint8_t FT6336UTouchPanel::readByte(const uint8_t addr) const {
-		uint8_t buffer = addr;
+	void FT6336UTouchPanel::read(const uint8_t addr, const std::span<uint8_t> buffer) const {
+		_I2CDevice.write({ &addr, 1 });
+		_I2CDevice.read(buffer);
+	}
 
-		_I2CDevice.write({ &buffer, 1 });
-		_I2CDevice.read({ &buffer, 1 });
+	uint8_t FT6336UTouchPanel::readByte(const uint8_t reg) const {
+		uint8_t buffer = reg;
+
+		read(reg, { &buffer, 1});
 
 		return buffer;
 	}
 
-	void FT6336UTouchPanel::writeByte(const uint8_t addr, const uint8_t data) const {
-		const uint8_t buffer[2] {
-			addr,
+	void FT6336UTouchPanel::writeByte(const uint8_t reg, const uint8_t data) const {
+		const std::array<uint8_t, 2> buffer {
+			reg,
 			data
 		};
 
-		_I2CDevice.write({ buffer, 2 });
+		_I2CDevice.write(buffer);
+	}
+
+	uint16_t FT6336UTouchPanel::getTouchCoordinateFromRawData(const uint8_t* data) {
+		return ((data[0] & 0x0F) << 8) | data[1];
+	}
+
+	uint8_t FT6336UTouchPanel::getTouchEventFromRawData(const uint8_t touchXH) {
+		return touchXH >> 6;
+	}
+
+	uint8_t FT6336UTouchPanel::getTouchIDFromRawData(const uint8_t touchYH) {
+		return touchYH >> 4;
+	}
+
+	uint16_t FT6336UTouchPanel::readCoordinate(const uint8_t regH) const {
+		std::array<uint8_t, 2> buffer {};
+		read(regH, buffer);
+
+		return getTouchCoordinateFromRawData(buffer.data());
+	}
+
+	void FT6336UTouchPanel::getTouchDataFromRawData(const RenderingTarget* renderingTarget, const uint8_t* data, TouchData& touchData) {
+		touchData.isDown = getTouchEventFromRawData(*data) == 2;
+		touchData.ID = getTouchIDFromRawData(*data);
+
+		touchData.position = renderingTarget->applyRotation({
+			getTouchCoordinateFromRawData(data),
+			getTouchCoordinateFromRawData(data + 2),
+		});
+	}
+
+	void FT6336UTouchPanel::readTouchDataInBatch(const RenderingTarget* renderingTarget, TouchData& touchData1, TouchData& touchData2) const {
+		constexpr static uint8_t range = TOUCH2_YL - TOUCH1_XH + 1;
+		constexpr static uint8_t touch2Offset = TOUCH2_XH - TOUCH1_XH;
+
+		// Reading entire [TOUCH1_XH, TOUCH2_YL] range
+		std::array<uint8_t, range> buffer {};
+		read(TOUCH1_XH, buffer);
+
+		getTouchDataFromRawData(renderingTarget, buffer.data(), touchData1);
+		getTouchDataFromRawData(renderingTarget, buffer.data() + touch2Offset, touchData2);
 	}
 
 	// ------------------------------------------------------------------------
 
 	void FT6336UTouchPanel::interruptHandler(void* args) {
 		static_cast<FT6336UTouchPanel*>(args)->_interrupted = true;
-	}
-
-	Point FT6336UTouchPanel::readOrientedPoint1(const RenderingTarget* target) const {
-		return target->applyRotation(Point(
-			readTouch1X(),
-			readTouch1Y()
-		));
-	}
-
-	Point FT6336UTouchPanel::readOrientedPoint2(const RenderingTarget* target) const {
-		return target->applyRotation(Point(
-			readTouch2X(),
-			readTouch2Y()
-		));
 	}
 
 	void FT6336UTouchPanel::tick() {
@@ -307,29 +321,28 @@ namespace YOBA {
 		_interrupted = false;
 
 		const auto application = Application::getCurrent();
-		const auto renderingTarget = application->getRenderer()->getTarget();
 
-		const auto isDown1 = readTouch1Event() == 2;
-		const auto isDown2 = readTouch2Event() == 2;
+		TouchData touchData[2] {
+			{},
+			{}
+		};
+		
+		readTouchDataInBatch(application->getRenderer()->getTarget(), touchData[0], touchData[1]);
 
-		if (isDown1) {
-			if (isDown2) {
+		if (touchData[0].isDown) {
+			if (touchData[1].isDown) {
 				// Pinch drag
-				if (_wasPinched) {
-					const auto& point1 = readOrientedPoint1(renderingTarget);
-					const auto& point2 = readOrientedPoint2(renderingTarget);
-
+				if (_isPinchDown) {
 					if (
-						point1 != _touchPoints[0].getPosition()
-						|| point2 != _touchPoints[1].getPosition()
+						touchData[0].position != _prevTouchPositions[0]
+						|| touchData[1].position != _prevTouchPositions[1]
 					) {
-
-						_touchPoints[0].setPosition(point1);
-						_touchPoints[1].setPosition(point2);
+						_prevTouchPositions[0] = touchData[0].position;
+						_prevTouchPositions[1] = touchData[1].position;
 
 						PinchDragEvent event {
-							_touchPoints[0].getPosition(),
-							_touchPoints[1].getPosition()
+							_prevTouchPositions[0],
+							_prevTouchPositions[1]
 						};
 
 						application->pushEvent(&event);
@@ -337,17 +350,14 @@ namespace YOBA {
 				}
 				// Pinch down
 				else {
-					_wasPinched = true;
+					_isPinchDown = true;
 
-					_touchPoints[0].setDown(true);
-					_touchPoints[0].setPosition(readOrientedPoint1(renderingTarget));
-
-					_touchPoints[1].setDown(true);
-					_touchPoints[1].setPosition(readOrientedPoint2(renderingTarget));
+					_prevTouchPositions[0] = touchData[0].position;
+					_prevTouchPositions[1] = touchData[1].position;
 
 					PinchDownEvent event {
-						_touchPoints[0].getPosition(),
-						_touchPoints[1].getPosition()
+						_prevTouchPositions[0],
+						_prevTouchPositions[1]
 					};
 
 					application->pushEvent(&event);
@@ -355,42 +365,38 @@ namespace YOBA {
 			}
 			else {
 				// Pinch up
-				if (_wasPinched) {
-					_wasPinched = false;
+				if (_isPinchDown) {
+					_isPinchDown = false;
 
-					_touchPoints[1].setDown(false);
-					_touchPoints[1].setPosition(readOrientedPoint2(renderingTarget));
+					_prevTouchPositions[1] = touchData[1].position;
 
 					PinchUpEvent event {
-						_touchPoints[0].getPosition(),
-						_touchPoints[1].getPosition()
+						_prevTouchPositions[0],
+						_prevTouchPositions[1]
 					};
 
 					application->pushEvent(&event);
 				}
-				// Touch drag
-				else if (_wasTouched) {
-					const auto& point1 = readOrientedPoint1(renderingTarget);
-
-					if (point1 != _touchPoints[0].getPosition()) {
-						_touchPoints[0].setPosition(point1);
+				// Pointer drag
+				else if (_isPointerDown) {
+					if (touchData[0].position != _prevTouchPositions[0]) {
+						_prevTouchPositions[0] = touchData[0].position;
 
 						PointerDragEvent event {
-							_touchPoints[0].getPosition()
+							_prevTouchPositions[0]
 						};
 
 						application->pushEvent(&event);
 					}
 				}
-				// Touch down
+				// Pointer down
 				else {
-					_wasTouched = true;
+					_isPointerDown = true;
 
-					_touchPoints[0].setDown(true);
-					_touchPoints[0].setPosition(readOrientedPoint1(renderingTarget));
+					_prevTouchPositions[0] = touchData[0].position;
 
 					PointerDownEvent event {
-						_touchPoints[0].getPosition()
+						_prevTouchPositions[0]
 					};
 
 					application->pushEvent(&event);
@@ -399,29 +405,27 @@ namespace YOBA {
 		}
 		else {
 			// Pinch up
-			if (_wasPinched) {
-				_wasPinched = false;
+			if (_isPinchDown) {
+				_isPinchDown = false;
 
-				_touchPoints[1].setDown(false);
-				_touchPoints[1].setPosition(readOrientedPoint2(renderingTarget));
+				_prevTouchPositions[1] = touchData[1].position;
 
 				PinchUpEvent event {
-					_touchPoints[0].getPosition(),
-					_touchPoints[1].getPosition()
+					_prevTouchPositions[0],
+					_prevTouchPositions[1]
 				};
 
 				application->pushEvent(&event);
 			}
 
-			// Touch up
-			if (_wasTouched) {
-				_wasTouched = false;
+			// Pointer up
+			if (_isPointerDown) {
+				_isPointerDown = false;
 
-				_touchPoints[0].setDown(false);
-				_touchPoints[0].setPosition(readOrientedPoint1(renderingTarget));
+				_prevTouchPositions[0] = touchData[0].position;
 
 				PointerUpEvent event {
-					_touchPoints[0].getPosition()
+					_prevTouchPositions[0]
 				};
 
 				application->pushEvent(&event);

@@ -92,6 +92,7 @@ namespace YOBA {
 		return _renderer;
 	}
 
+
 	void RenderingTarget::updateSizeFromRotation() {
 		switch (_rotation) {
 			case Rotation::none:

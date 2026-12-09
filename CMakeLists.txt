@@ -27,7 +27,6 @@ set(YOBA_SOURCES
   src/YOBA/Hardware/Displays/ST7565Display.cpp
   src/YOBA/Hardware/Displays/ST7789Display.cpp
   src/YOBA/Hardware/TouchPanels/FT6336UTouchPanel.cpp
-  src/YOBA/Hardware/TouchPanels/TouchPoint.cpp
   src/YOBA/Hardware/Encoder.cpp
   src/YOBA/Rendering/Renderers/ARGBBufferedRenderer.cpp
   src/YOBA/Rendering/Renderers/BufferedRenderer.cpp
