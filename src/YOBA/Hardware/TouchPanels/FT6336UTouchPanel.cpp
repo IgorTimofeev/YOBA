@@ -38,7 +38,7 @@ namespace YOBA {
 		_INTPin = INTPin;
 
 		GPIO::setMode(_INTPin, GPIO::PinMode::input);
-		GPIO::addInterruptHandler(_INTPin, interruptHandler, this);
+		GPIO::addInterruptHandler(_INTPin, GPIO::InterruptMode::negativeEdge, interruptHandler, this);
 
 		// Reset
 		_RSTPin = RSTPin;

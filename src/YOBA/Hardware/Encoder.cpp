@@ -32,8 +32,8 @@ namespace YOBA {
 		GPIO::setMode(_aPin, GPIO::PinMode::input);
 		GPIO::setMode(_bPin, GPIO::PinMode::input);
 
-		GPIO::addInterruptHandler(_aPin, ABInterruptHandler, this);
-		GPIO::addInterruptHandler(_bPin, ABInterruptHandler, this);
+		GPIO::addInterruptHandler(_aPin, GPIO::InterruptMode::anyEdge, ABInterruptHandler, this);
+		GPIO::addInterruptHandler(_bPin, GPIO::InterruptMode::anyEdge, ABInterruptHandler, this);
 	}
 
 	void Encoder::tick() {
@@ -120,7 +120,7 @@ namespace YOBA {
 		Encoder::setup();
 
 		GPIO::setMode(_swPin, GPIO::PinMode::input);
-		GPIO::addInterruptHandler(_swPin, swInterruptHandler, this);
+		GPIO::addInterruptHandler(_swPin, GPIO::InterruptMode::negativeEdge, swInterruptHandler, this);
 		readPressed();
 	}
 

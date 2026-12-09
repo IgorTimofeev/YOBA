@@ -14,10 +14,16 @@ namespace YOBA {
 				output
 			};
 
+			enum class InterruptMode : uint8_t {
+				positiveEdge,
+				negativeEdge,
+				anyEdge
+			};
+
 			static void setMode(uint8_t pin, GPIO::PinMode mode);
 			static bool read(uint8_t pin);
 			static void write(uint8_t pin, bool value);
-			static void addInterruptHandler(uint8_t pin, void(*callback)(void* arg), void* args);
+			static void addInterruptHandler(uint8_t pin, InterruptMode mode, void(*callback)(void* arg), void* args);
 	};
 }
 
