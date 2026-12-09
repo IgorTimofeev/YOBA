@@ -120,7 +120,8 @@ namespace YOBA {
 		Encoder::setup();
 
 		GPIO::setMode(_swPin, GPIO::PinMode::input);
-		GPIO::addInterruptHandler(_swPin, GPIO::InterruptMode::negativeEdge, swInterruptHandler, this);
+		GPIO::addInterruptHandler(_swPin, GPIO::InterruptMode::anyEdge, swInterruptHandler, this);
+
 		readPressed();
 	}
 
