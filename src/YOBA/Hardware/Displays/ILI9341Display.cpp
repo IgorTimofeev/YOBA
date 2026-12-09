@@ -194,6 +194,8 @@ namespace YOBA {
 		_interface->writeCommand(0x11);
 		_interface->write(0x00);
 
+		_interface->waitAll();
+
 		Timer::delayMs(5);
 	}
 

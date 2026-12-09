@@ -19,6 +19,8 @@ namespace YOBA {
 				const PixelOrder pixelOrder
 			);
 
+			void waitForFlush() override;
+
 		protected:
 			DisplayInterface* _interface = nullptr;
 

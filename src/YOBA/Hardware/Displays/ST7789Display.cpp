@@ -32,6 +32,7 @@ namespace YOBA {
 		uint8_t data[14];
 
 		_interface->writeCommand(COMMAND_SLPOUT); // Sleep out
+
 		_interface->waitAll();
 
 		Timer::delayMs(10);
@@ -56,6 +57,7 @@ namespace YOBA {
 		_interface->writeCommand(COMMAND_COLMOD);
 		_interface->write(0x55);
 
+		// _interface->waitAll();
 		// Timer::delayMs(10);
 
 		//-------------------------------- Frame rate --------------------------------
@@ -202,8 +204,6 @@ namespace YOBA {
 	}
 
 	void ST7789Display::flush(const Rectangle& bounds, const std::span<const uint8_t> pixelData) {
-		_interface->waitAll();
-
 		_interface->flush(
 			this,
 			bounds,

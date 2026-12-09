@@ -26,13 +26,14 @@ namespace YOBA {
 			case ColorModel::RGB565: {
 				const auto& size = _target->getSize();
 
-				const uint16_t* chunkEndPtr = reinterpret_cast<uint16_t*>(_frameBuffer + _frameBufferLength);
+				const auto frameBufferPtr = getCurrentFrameBuffer();
+				const uint16_t* chunkEndPtr = reinterpret_cast<uint16_t*>(frameBufferPtr + _frameBufferLength);
 
 				const uint16_t* palettePtr = reinterpret_cast<uint16_t*>(getPalette());
 				const uint8_t* paletteIndicesBufferPtr = _paletteIndicesBuffer;
 
 				for (uint16_t y = 0; y < size.getHeight(); y += _frameBufferHeight) {
-					auto chunkPtr = reinterpret_cast<uint16_t*>(_frameBuffer);
+					auto chunkPtr = reinterpret_cast<uint16_t*>(frameBufferPtr);
 
 					// Taking indices from palette, converting them to color & copying to pixel buffer
 					while (chunkPtr < chunkEndPtr) {
@@ -44,7 +45,7 @@ namespace YOBA {
 					// Writing pixel buffer on target
 					_target->flush(
 						Rectangle(0, y, size.getWidth(), _frameBufferHeight),
-						{ _frameBuffer, _frameBufferLength }
+						{ frameBufferPtr, _frameBufferLength }
 					);
 				}
 
@@ -54,11 +55,12 @@ namespace YOBA {
 			case ColorModel::RGB666: {
 				const auto& size = _target->getSize();
 
-				const uint8_t* chunkEndPtr = _frameBuffer + _frameBufferLength;
+				const auto frameBufferPtr = getCurrentFrameBuffer();
+				const uint8_t* chunkEndPtr = frameBufferPtr + _frameBufferLength;
 				const uint8_t* paletteIndicesBufferPtr = _paletteIndicesBuffer;
 
 				for (uint16_t y = 0; y < size.getHeight(); y += _frameBufferHeight) {
-					auto chunkPtr = _frameBuffer;
+					auto chunkPtr = frameBufferPtr;
 
 					// Taking indices from palette, converting them to color & copying to pixel buffer
 					while (chunkPtr < chunkEndPtr) {
@@ -70,7 +72,7 @@ namespace YOBA {
 					// Writing pixel buffer on target
 					_target->flush(
 						Rectangle(0, y, size.getWidth(), _frameBufferHeight),
-						{ _frameBuffer, _frameBufferLength }
+						{ frameBufferPtr, _frameBufferLength }
 					);
 				}
 

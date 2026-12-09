@@ -55,6 +55,8 @@ namespace YOBA {
 		setInverted(false);
 
 		_interface->writeCommand(static_cast<uint8_t>(Command::displayOn));
+
+		_interface->waitAll();
 	}
 
 	void SH1106Display::flush(const Rectangle& bounds, const std::span<const uint8_t> pixelData) {

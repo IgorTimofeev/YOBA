@@ -22,6 +22,10 @@ namespace YOBA {
 			pixelOrder
 		);
 	}
+
+	void Display::waitForFlush() {
+		_interface->waitAll();
+	}
 }
 
 #endif

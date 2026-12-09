@@ -7,7 +7,7 @@ namespace YOBA {
 	void ARGBBufferedRenderer::flush() {
 		_target->flush(
 			Rectangle(getTarget()->getSize()),
-			{ _frameBuffer, _frameBufferLength }
+			{ getCurrentFrameBuffer(), _frameBufferLength }
 		);
 	}
 
@@ -28,27 +28,28 @@ namespace YOBA {
 
 	void ARGBBufferedRenderer::clear(const Color* color) {
 		const auto color8 = reinterpret_cast<const ARGBColor*>(color);
+		const auto frameBufferPtr = getCurrentFrameBuffer();
 
 		// 1st pixel
-		_frameBuffer[0] = color8->getR();
-		_frameBuffer[1] = color8->getG();
-		_frameBuffer[2] = color8->getB();
+		frameBufferPtr[0] = color8->getR();
+		frameBufferPtr[1] = color8->getG();
+		frameBufferPtr[2] = color8->getB();
 
 		// Copying 1st pixel up to end of pixel buffer
 		size_t copiedBytes = 3;
 
 		while (copiedBytes * 2 <= _frameBufferLength) {
-			std::memcpy(_frameBuffer + copiedBytes, _frameBuffer, copiedBytes);
+			std::memcpy(frameBufferPtr + copiedBytes, frameBufferPtr, copiedBytes);
 			copiedBytes *= 2;
 		}
 
 		// Copying remaining part
 		if (copiedBytes < _frameBufferLength)
-			std::memcpy(_frameBuffer + copiedBytes, _frameBuffer, _frameBufferLength - copiedBytes);
+			std::memcpy(frameBufferPtr + copiedBytes, frameBufferPtr, _frameBufferLength - copiedBytes);
 	}
 
 	void ARGBBufferedRenderer::setPixelUnsafe(const Point& point, const Color* color) const {
-		const auto frameBufferPtr = _frameBuffer + getPixelIndex(point) * 3;
+		const auto frameBufferPtr = getCurrentFrameBuffer() + getPixelIndex(point) * 3;
 		const auto argbColor = reinterpret_cast<const ARGBColor*>(color);
 
 		if (argbColor->getA() == 0xFF) {
@@ -78,7 +79,7 @@ namespace YOBA {
 			color,
 			[](ARGBBufferedRenderer* renderer, const Point& position, uint16_t length, const Color* color) {
 				const auto argbColor = reinterpret_cast<const ARGBColor*>(color);
-				auto frameBufferPtr = renderer->_frameBuffer + renderer->getPixelIndex(position.getX(), position.getY()) * 3;
+				auto frameBufferPtr = renderer->getCurrentFrameBuffer() + renderer->getPixelIndex(position.getX(), position.getY()) * 3;
 
 				if (argbColor->getA() == 0xFF) {
 					// 1st pixel
@@ -127,7 +128,7 @@ namespace YOBA {
 			length,
 			color,
 			[](ARGBBufferedRenderer* renderer, const Point& position, uint16_t length, const Color* color) {
-				auto frameBufferPtr = renderer->_frameBuffer + renderer->getPixelIndex(position) * 3;
+				auto frameBufferPtr = renderer->getCurrentFrameBuffer() + renderer->getPixelIndex(position) * 3;
 				const uint16_t scanlineLength = (renderer->_target->getSize().getWidth() - 1) * 3;
 				const auto argbColor = reinterpret_cast<const ARGBColor*>(color);
 
@@ -166,7 +167,7 @@ namespace YOBA {
 			bounds,
 			color,
 			[](ARGBBufferedRenderer* renderer, const Rectangle& bounds, const Color* color) {
-				auto frameBufferPtr = renderer->_frameBuffer + renderer->getPixelIndex(bounds.getX(), bounds.getY()) * 3;
+				auto frameBufferPtr = renderer->getCurrentFrameBuffer() + renderer->getPixelIndex(bounds.getX(), bounds.getY()) * 3;
 				const auto argbColor = reinterpret_cast<const ARGBColor*>(color);
 
 				if (argbColor->getA() == 0xFF) {
@@ -243,7 +244,7 @@ namespace YOBA {
 		const auto clipX2 = _clip.getX2();
 		const auto clipY2 = _clip.getY2();
 
-		auto frameBufferPtr = _frameBuffer + getPixelIndex(x, y) * 3;
+		auto frameBufferPtr = getCurrentFrameBuffer() + getPixelIndex(x, y) * 3;
 		const auto frameBufferLineStep = (getTarget()->getSize().getWidth() - imageWidth) * 3;
 
 		auto bitmapPtr = embeddedImage->getBitmap();

@@ -22,10 +22,10 @@ namespace YOBA {
 				ColorModel colorModel = ColorModel::RGB565
 			);
 
-			void writeMADCTLCommand();
+			void writeMADCTLCommand() const;
 			void flush(const Rectangle& bounds, const std::span<const uint8_t> pixelData) override;
-			void turnOn();
-			void turnOff();
+			void turnOn() const;
+			void turnOff() const;
 
 		private:
 			constexpr static uint8_t SWRESET = 0x01;   ///< Software Reset (maybe, not documented)

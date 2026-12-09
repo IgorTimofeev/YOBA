@@ -25,6 +25,7 @@ namespace YOBA {
 			void toggleRSTPin(uint32_t delayAfterLowMs, uint32_t delayAfterHighMs) const;
 
 			virtual size_t getMaxTransferSize() const = 0;
+
 			virtual bool waitAll() = 0;
 			virtual bool write(const uint8_t data) = 0;
 			virtual bool write(const std::span<const uint8_t> data) = 0;

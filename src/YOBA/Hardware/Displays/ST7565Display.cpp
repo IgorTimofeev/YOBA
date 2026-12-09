@@ -33,6 +33,8 @@ namespace YOBA {
 
 		// turn on voltage converter (VC=1, VR=0, VF=0)
 		_interface->writeCommand(static_cast<uint8_t>(Command::SET_POWER_CONTROL) | 0x4);
+		_interface->waitAll();
+
 		// wait for 50% rising
 		Timer::delayMs(50);
 
@@ -43,6 +45,8 @@ namespace YOBA {
 
 		// turn on voltage follower (VC=1, VR=1, VF=1)
 		_interface->writeCommand(static_cast<uint8_t>(Command::SET_POWER_CONTROL) | 0x7);
+		_interface->waitAll();
+
 		// wait
 		Timer::delayMs(10);
 
@@ -52,6 +56,8 @@ namespace YOBA {
 		_interface->writeCommand(static_cast<uint8_t>(Command::DISPLAY_ON));
 		_interface->writeCommand(static_cast<uint8_t>(Command::SET_ALLPTS_NORMAL));
 		setContrast(0x9);
+
+		_interface->waitAll();
 	}
 
 	void ST7565Display::flush(const Rectangle& bounds, const std::span<const uint8_t> pixelData) {

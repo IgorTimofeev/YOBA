@@ -38,8 +38,13 @@ set(YOBA_SOURCES
   src/YOBA/Rendering/Renderers/SFMLRenderer.cpp
   src/YOBA/Rendering/Targets/RenderingTarget.cpp
   src/YOBA/Rendering/Targets/SFMLRenderingTarget.cpp
-  src/YOBA/System/Desktop.cpp
-  src/YOBA/System/ESP-IDF.cpp
+  src/YOBA/System/Desktop/Timer.cpp
+  src/YOBA/System/Desktop/Memory.cpp
+  src/YOBA/System/ESP/Timer.cpp
+  src/YOBA/System/ESP/Memory.cpp
+  src/YOBA/System/ESP/GPIO.cpp
+  src/YOBA/System/ESP/SPI.cpp
+  src/YOBA/System/ESP/I2C.cpp
   src/YOBA/UI/Animations/Animation.cpp
   src/YOBA/UI/Animations/CallbackAnimation.cpp
   src/YOBA/UI/Animations/FloatAnimation.cpp

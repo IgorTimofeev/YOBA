@@ -18,6 +18,10 @@ namespace YOBA {
 		updateSizeFromRotation();
 	}
 
+	void RenderingTarget::waitForFlush() {
+
+	}
+
 	PixelOrder RenderingTarget::getPixelOrder() const {
 		return _pixelOrder;
 	}

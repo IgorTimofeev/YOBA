@@ -1,54 +1,24 @@
 #pragma once
 
-// ESP-IDF
-#ifdef ESP_PLATFORM
-	#define YOBA_SYSTEM_MCU
-	#define YOBA_SYSTEM_ESP_IDF
-
-	// GPIO
-	#define YOBA_SYSTEM_GPIO
-
-	// SPI
-	#define YOBA_SYSTEM_SPI
-	#define YOBA_SYSTEM_SPI_DEFAULT_BUS_INDEX 2
-	#define YOBA_SYSTEM_SPI_MAX_FREQUENCY 80'000'000
-
-	// PSRAM
-	#ifdef CONFIG_SPIRAM
-		#define YOBA_SYSTEM_PSRAM
-	#endif
-
-	// I2C
-	#define YOBA_SYSTEM_I2C
-
-	#include <YOBA/System/ESP-IDF.hpp>
-
 // Arduino
-#elifdef ARDUINO
+#ifdef ARDUINO
 	#define YOBA_SYSTEM_MCU
-
-	// GPIO
-	#define YOBA_SYSTEM_GPIO
-
-	// SPI
-	#define YOBA_SYSTEM_SPI
-	#define YOBA_SYSTEM_SPI_DEFAULT_BUS_INDEX 2
-	#define YOBA_SYSTEM_SPI_MAX_FREQUENCY 80'000'000
-
-	// PSRAM
-	#ifdef CONFIG_SPIRAM
-		#define YOBA_SYSTEM_PSRAM
-	#endif
-
-	// I2C
-	#define YOBA_SYSTEM_I2C
+	#define YOBA_SYSTEM_ARDUINO
 
 	// ESP32
 	#ifdef ESP_PLATFORM
-		#define YOBA_SYSTEM_ARDUINO_ESP32
-
-		#include <YOBA/System/Arduino/ESP32.hpp>
+		#include <YOBA/System/ESP/Generic.hpp>
 	#endif
+
+// ESP-IDF
+#elif ESP_PLATFORM
+	#include <YOBA/System/ESP/Generic.hpp>
+
+	#include <YOBA/System/ESP/Timer.hpp>
+	#include <YOBA/System/ESP/Memory.hpp>
+	#include <YOBA/System/ESP/GPIO.hpp>
+	#include <YOBA/System/ESP/SPI.hpp>
+	#include <YOBA/System/ESP/I2C.hpp>
 
 // Desktop
 #elif defined(WIN32)

@@ -51,6 +51,7 @@ namespace YOBA {
 				PixelOrder pixelOrder
 			);
 
+			virtual void waitForFlush();
 			virtual void flush(const Rectangle& bounds, const std::span<const uint8_t> pixelData) = 0;
 
 			PixelOrder getPixelOrder() const;

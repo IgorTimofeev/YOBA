@@ -8,15 +8,8 @@ namespace YOBA {
 		_frameBufferLength = _target->getSize().getSquare() * 2;
 	}
 
-	void RGB565BufferedRenderer::flush() {
-		_target->flush(
-			Rectangle(_target->getSize()),
-			{ _frameBuffer, _frameBufferLength }
-		);
-	}
-
 	void RGB565BufferedRenderer::setPixelUnsafe(const Point& position, const Color* color) const {
-		*(reinterpret_cast<uint16_t*>(_frameBuffer) + getPixelIndex(position))
+		*(reinterpret_cast<uint16_t*>(getCurrentFrameBuffer()) + getPixelIndex(position))
 			= static_cast<const RGB565Color*>(color)->getValue();
 	}
 
@@ -39,7 +32,7 @@ namespace YOBA {
 			color,
 			[](RGB565BufferedRenderer* renderer, const Point& position, uint16_t length, const Color* color) {
 				std::fill_n(
-					reinterpret_cast<uint16_t*>(renderer->_frameBuffer) + renderer->getPixelIndex(position),
+					reinterpret_cast<uint16_t*>(renderer->getCurrentFrameBuffer()) + renderer->getPixelIndex(position),
 					length,
 					static_cast<const RGB565Color*>(color)->getValue()
 				);
@@ -54,7 +47,7 @@ namespace YOBA {
 			length,
 			color,
 			[](RGB565BufferedRenderer* renderer, const Point& position, uint16_t length, const Color* color) {
-				auto frameBufferPtr = reinterpret_cast<uint16_t*>(renderer->_frameBuffer) + renderer->getPixelIndex(position);
+				auto frameBufferPtr = reinterpret_cast<uint16_t*>(renderer->getCurrentFrameBuffer()) + renderer->getPixelIndex(position);
 				const uint16_t scanlineLength = renderer->_target->getSize().getWidth();
 				const auto colorValue = static_cast<const RGB565Color*>(color)->getValue();
 
@@ -72,7 +65,7 @@ namespace YOBA {
 			bounds,
 			color,
 			[](RGB565BufferedRenderer* renderer, const Rectangle& bounds, const Color* color) {
-				auto frameBufferPtr = reinterpret_cast<uint16_t*>(renderer->_frameBuffer) + renderer->getPixelIndex(bounds.getX(), bounds.getY());
+				auto frameBufferPtr = reinterpret_cast<uint16_t*>(renderer->getCurrentFrameBuffer()) + renderer->getPixelIndex(bounds.getX(), bounds.getY());
 				const uint16_t scanlineLength = renderer->_target->getSize().getWidth();
 				const auto colorValue = static_cast<const RGB565Color*>(color)->getValue();
 
@@ -86,7 +79,7 @@ namespace YOBA {
 
 	void RGB565BufferedRenderer::clear(const Color* color) {
 		std::fill_n(
-			reinterpret_cast<uint16_t*>(_frameBuffer),
+			reinterpret_cast<uint16_t*>(getCurrentFrameBuffer()),
 			getFrameBufferLength() / 2,
 			static_cast<const RGB565Color*>(color)->getValue()
 		);
@@ -114,7 +107,7 @@ namespace YOBA {
 		uint16_t imageY;
 		uint16_t imageX;
 
-		auto frameBufferPtr = reinterpret_cast<uint16_t*>(_frameBuffer) + getPixelIndex(x, y);
+		auto frameBufferPtr = reinterpret_cast<uint16_t*>(getCurrentFrameBuffer()) + getPixelIndex(x, y);
 		const size_t frameBufferLineStep = _target->getSize().getWidth() - imageWidth;
 
 		// With alpha

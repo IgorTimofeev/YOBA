@@ -5,7 +5,6 @@
 namespace YOBA {
 	class RGB565BufferedRenderer : public BufferedRenderer {
 		public:
-			void flush() override;
 
 			void setPixel(const Point& position, const Color* color) override;
 			void strokeHorizontalLine(const Point& position, uint16_t length, const Color* color) override;

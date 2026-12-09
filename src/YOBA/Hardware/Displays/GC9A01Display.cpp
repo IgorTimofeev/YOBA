@@ -31,6 +31,8 @@ namespace YOBA {
 		// Software reset
 		else {
 			_interface->writeCommand(SWRESET);
+			_interface->waitAll();
+
 			Timer::delayMs(150);
 		}
 
@@ -305,10 +307,12 @@ namespace YOBA {
 		_interface->write(0x6f);
 
 	    _interface->writeCommand(SLPOUT);
+		_interface->waitAll();
+
 	    Timer::delayMs(120);
 	}
 
-	void GC9A01Display::writeMADCTLCommand() {
+	void GC9A01Display::writeMADCTLCommand() const {
 		uint8_t data = 0;
 
 		switch (getRotation()) {
@@ -331,33 +335,46 @@ namespace YOBA {
 	}
 
 	void GC9A01Display::flush(const Rectangle& bounds, const std::span<const uint8_t> pixelData) {
-		uint8_t data[4];
+		_interface->flush(
+			this,
+			bounds,
+			pixelData,
+			[this](const Rectangle& chunkBounds, const std::span<const uint8_t> chunkPixelData) {
+				uint8_t data[4];
 
-		_interface->writeCommand(COL_ADDR_SET);
-		data[0] = (bounds.getX() >> 8) & 0xFF;
-		data[1] = bounds.getX() & 0xFF;
-		data[2] = (bounds.getX2() >> 8) & 0xFF;
-		data[3] = bounds.getX2() & 0xFF;
-		_interface->write({ data, 4 });
+				// Column address set
+				const auto x2 = chunkBounds.getX2();
 
-		_interface->writeCommand(ROW_ADDR_SET);
-		data[0] = (bounds.getY() >> 8) & 0xFF;
-		data[1] = bounds.getY() & 0xFF;
-		data[2] = (bounds.getY2() >> 8) & 0xFF;
-		data[3] = bounds.getY2() & 0xFF;
-		_interface->write({ data, 4 });
+				_interface->writeCommand(COL_ADDR_SET);
+				data[0] = (chunkBounds.getX() >> 8) & 0xFF;
+				data[1] = chunkBounds.getX() & 0xFF;
+				data[2] = (x2 >> 8) & 0xFF;
+				data[3] = x2 & 0xFF;
+				_interface->write({ data, 4 });
 
-		// Memory write
-		_interface->writeCommand(MEM_WR);
-		_interface->write(pixelData);
+				// Row address set
+				const auto y2 = chunkBounds.getY2();
+
+				_interface->writeCommand(ROW_ADDR_SET);
+				data[0] = (chunkBounds.getY() >> 8) & 0xFF;
+				data[1] = chunkBounds.getY() & 0xFF;
+				data[2] = (y2 >> 8) & 0xFF;
+				data[3] = y2 & 0xFF;
+				_interface->write({ data, 4 });
+
+				// Memory write
+				_interface->writeCommand(MEM_WR);
+				_interface->write(chunkPixelData);
+			}
+		);
 	}
 
-	void GC9A01Display::turnOn() {
+	void GC9A01Display::turnOn() const {
 		_interface->writeCommand(DISPON);
 		Timer::delayMs(20);
 	}
 
-	void GC9A01Display::turnOff() {
+	void GC9A01Display::turnOff() const {
 		_interface->writeCommand(DISPOFF);
 	}
 }
