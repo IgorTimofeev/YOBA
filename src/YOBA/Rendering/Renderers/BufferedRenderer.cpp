@@ -66,11 +66,10 @@ namespace YOBA {
 		std::swap(_frameBuffers[0], _frameBuffers[1]);
 	}
 
-	void BufferedRenderer::updateFromTarget() {
-		Renderer::updateFromTarget();
+	void BufferedRenderer::updateFromTargetSize() {
+		Renderer::updateFromTargetSize();
 
 		computeFrameBufferLength();
-
 		reallocateFrameBuffers();
 	}
 

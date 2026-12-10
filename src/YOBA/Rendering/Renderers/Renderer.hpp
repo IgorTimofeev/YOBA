@@ -23,6 +23,7 @@ namespace YOBA {
 
 			RenderingTarget* getTarget() const;
 			void setTarget(RenderingTarget* value);
+			virtual void updateFromTargetSize();
 
 			const Rectangle& getClip() const;
 			void setClip(const Rectangle& bounds);
@@ -119,8 +120,6 @@ namespace YOBA {
 		protected:
 			RenderingTarget* _target = nullptr;
 			Rectangle _clip {};
-
-			virtual void updateFromTarget();
 
 			// -------------------------------- Methods for rendering with CPU-defined clipping --------------------------------
 

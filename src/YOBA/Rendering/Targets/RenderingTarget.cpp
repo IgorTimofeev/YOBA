@@ -40,9 +40,10 @@ namespace YOBA {
 
 		_nativeSize = size;
 
-		updateSizeAndRenderer();
+		if (_renderer)
+			_renderer->updateFromTargetSize();
 
-		onDefaultSizeChanged();
+		onNativeSizeChanged();
 	}
 
 	Rotation RenderingTarget::getRotation() const {
@@ -55,8 +56,7 @@ namespace YOBA {
 
 		_rotation = value;
 
-		updateSizeAndRenderer();
-
+		updateSizeFromRotation();
 		onRotationChanged();
 	}
 
@@ -80,7 +80,7 @@ namespace YOBA {
 		}
 	}
 
-	void RenderingTarget::onDefaultSizeChanged() {
+	void RenderingTarget::onNativeSizeChanged() {
 
 	}
 
@@ -106,24 +106,5 @@ namespace YOBA {
 				_size.setHeight(_nativeSize.getWidth());
 				break;
 		}
-	}
-
-	void RenderingTarget::updateSizeAndRenderer() {
-		updateSizeFromRotation();
-
-		if (_renderer)
-			_renderer->updateFromTarget();
-	}
-
-	bool RenderingTarget::operator==(const RenderingTarget& rhs) const {
-		return
-			_rotation == rhs._rotation
-			&& _nativeSize == rhs._nativeSize
-			&& _colorModel == rhs._colorModel
-			&& _pixelOrder == rhs._pixelOrder;
-	}
-
-	bool RenderingTarget::operator!=(const RenderingTarget& rhs) const {
-		return !(rhs == *this);
 	}
 }

@@ -10,7 +10,7 @@ namespace YOBA {
 	}
 
 	void Renderer::setTarget(RenderingTarget* value) {
-		if (value == _target || (_target && *value == *_target))
+		if (value == _target)
 			return;
 
 		const auto previousTarget = _target;
@@ -21,11 +21,13 @@ namespace YOBA {
 		_target = value;
 		_target->_renderer = this;
 
-		resetClip();
-		updateFromTarget();
+		// If size differs
+		if (value && (!previousTarget || value->_nativeSize != _target->_nativeSize)) {
+			updateFromTargetSize();
+		}
 	}
 
-	void Renderer::updateFromTarget() {
+	void Renderer::updateFromTargetSize() {
 
 	}
 

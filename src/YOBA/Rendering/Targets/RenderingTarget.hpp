@@ -67,9 +67,6 @@ namespace YOBA {
 			Renderer* getRenderer() const;
 			Point applyRotation(const Point& point) const;
 
-			bool operator==(const RenderingTarget& rhs) const;
-			bool operator!=(const RenderingTarget& rhs) const;
-
 		protected:
 			Size _nativeSize {};
 			Size _size {};
@@ -78,11 +75,10 @@ namespace YOBA {
 			PixelOrder _pixelOrder = PixelOrder::XNormalYNormal;
 			Renderer* _renderer = nullptr;
 
-			virtual void onDefaultSizeChanged();
+			virtual void onNativeSizeChanged();
 			virtual void onRotationChanged();
 
 		private:
 			void updateSizeFromRotation();
-			void updateSizeAndRenderer();
 	};
 }

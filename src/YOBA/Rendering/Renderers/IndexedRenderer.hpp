@@ -14,6 +14,13 @@ namespace YOBA {
 
 			}
 
+			void updateFromTargetSize() override {
+				BufferedRenderer::updateFromTargetSize();
+
+				reallocatePaletteIndicesBuffer();
+				reallocatePalette();
+			}
+
 			uint8_t* getPaletteIndicesBuffer() const {
 				return _paletteIndicesBuffer;
 			}
@@ -111,13 +118,6 @@ namespace YOBA {
 
 			uint8_t* _paletteIndicesBuffer = nullptr;
 			size_t _paletteIndicesBufferLength = 0;
-
-			void updateFromTarget() override {
-				BufferedRenderer::updateFromTarget();
-
-				reallocatePaletteIndicesBuffer();
-				reallocatePalette();
-			}
 
 			void computeFrameBufferLength() override {
 				_frameBufferHeight = _target->getSize().getHeight() / 10;

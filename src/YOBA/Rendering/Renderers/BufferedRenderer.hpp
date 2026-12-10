@@ -30,6 +30,8 @@ namespace YOBA {
 				#endif
 			);
 
+			void updateFromTargetSize() override;
+
 			uint8_t getFrameBufferCount() const;
 			uint8_t** getFrameBuffers();
 
@@ -56,7 +58,6 @@ namespace YOBA {
 
 			virtual void computeFrameBufferLength() = 0;
 
-			void updateFromTarget() override;
 			void reallocateFrameBuffers();
 			void swapFrameBuffers();
 
