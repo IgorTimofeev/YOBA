@@ -31,7 +31,7 @@ namespace YOBA {
 		// Software reset
 		else {
 			_interface->writeCommand(SWRESET);
-			_interface->waitAll();
+			_interface->waitForAll();
 
 			Timer::delayMs(150);
 		}
@@ -307,7 +307,7 @@ namespace YOBA {
 		_interface->write(0x6f);
 
 	    _interface->writeCommand(SLPOUT);
-		_interface->waitAll();
+		_interface->waitForAll();
 
 	    Timer::delayMs(120);
 	}
@@ -335,37 +335,46 @@ namespace YOBA {
 	}
 
 	void GC9A01Display::flush(const Rectangle& bounds, const std::span<const uint8_t> pixelData) {
+		uint8_t data[4];
+
+		// Column address set
+		const auto x2 = bounds.getX2();
+
+		_interface->writeCommand(COL_ADDR_SET);
+		data[0] = (bounds.getX() >> 8) & 0xFF;
+		data[1] = bounds.getX() & 0xFF;
+		data[2] = (x2 >> 8) & 0xFF;
+		data[3] = x2 & 0xFF;
+		_interface->write({ data, 4 });
+
+		// Row address set
+		const auto y2 = bounds.getY2();
+
+		_interface->writeCommand(ROW_ADDR_SET);
+		data[0] = (bounds.getY() >> 8) & 0xFF;
+		data[1] = bounds.getY() & 0xFF;
+		data[2] = (y2 >> 8) & 0xFF;
+		data[3] = y2 & 0xFF;
+		_interface->write({ data, 4 });
+
 		_interface->writeByChunks(
 			this,
 			bounds,
 			pixelData,
-			[this](const Rectangle& chunkBounds, const std::span<const uint8_t> chunkPixelData) {
-				uint8_t data[4];
+			[](
+				const size_t chunkIndex,
+				const size_t chunkCount,
+				const Rectangle& chunkBounds,
+				const std::span<const uint8_t> chunkPixelData,
+				void* arg
+			) {
+				const auto instance = static_cast<GC9A01Display*>(arg);
 
-				// Column address set
-				const auto x2 = chunkBounds.getX2();
-
-				_interface->writeCommand(COL_ADDR_SET);
-				data[0] = (chunkBounds.getX() >> 8) & 0xFF;
-				data[1] = chunkBounds.getX() & 0xFF;
-				data[2] = (x2 >> 8) & 0xFF;
-				data[3] = x2 & 0xFF;
-				_interface->write({ data, 4 });
-
-				// Row address set
-				const auto y2 = chunkBounds.getY2();
-
-				_interface->writeCommand(ROW_ADDR_SET);
-				data[0] = (chunkBounds.getY() >> 8) & 0xFF;
-				data[1] = chunkBounds.getY() & 0xFF;
-				data[2] = (y2 >> 8) & 0xFF;
-				data[3] = y2 & 0xFF;
-				_interface->write({ data, 4 });
-
-				// Memory write
-				_interface->writeCommand(MEM_WR);
-				_interface->write(chunkPixelData);
-			}
+				// RAM write
+				instance->_interface->writeCommand(chunkIndex > 0 ? MEM_WR : MEM_WR_CONT);
+				instance->_interface->write(chunkPixelData);
+			},
+			this
 		);
 	}
 

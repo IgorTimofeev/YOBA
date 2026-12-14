@@ -32,8 +32,8 @@ namespace YOBA {
 
 			size_t getMaxTransferSize() const;
 
-			bool waitOne();
-			bool waitAll();
+			bool waitForOne();
+			bool waitForAll();
 
 			bool write(uint8_t data);
 			bool write(std::span<const uint8_t> data);

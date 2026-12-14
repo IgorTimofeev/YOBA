@@ -24,7 +24,7 @@ namespace YOBA {
 	}
 
 	void Display::waitForFlush() {
-		_interface->waitAll();
+		_interface->waitForAll();
 	}
 }
 

@@ -12,7 +12,8 @@ A hardcore UI framework written on modern C++ for embedded devices
 to convert your dick pics into production-ready projects
 - A clear distinction between UI, renderers and rendering targets (screens, desktop windows, etc.),
 all of which can be used separately
-- Monochrome, RGB 565/666/888, ARGB & indexed renderers with PSRAM support
+- RGB 565/666/888/8888, monochrome & indexed renderers
+- Double buffering & external PSRAM support with async I/O
 - Out-of-box drivers for the most popular displays like ILI9341, ST7789, ST7565, GC9A01, SH1106, etc.
 - HAL for easy integration of third-party MCUs
 - [SFML](https://github.com/sfml/sfml) support for cross-platform testing
@@ -26,9 +27,9 @@ all of which can be used separately
 <img width="320" src="https://github.com/user-attachments/assets/a2beb03b-93e6-48dc-a905-115080c33ca3" alt=".!."/>
 <img width="320" src="https://github.com/user-attachments/assets/4e3ad9d8-3cfc-4a57-b173-308d9a6c4a02" alt=".!."/>
 
-# ESP-IDF
+# Installation
 
-### Installation
+## ESP-IDF
 
 Clone the library into your project's `components` directory:
 
@@ -45,24 +46,15 @@ idf_component_register(
 )
 ```
 
-### Examples
+---
 
-<img width="240" alt="image" src="https://github.com/user-attachments/assets/e7c46649-bc23-43fa-9c38-e751a7b3c4d5" />
-
-### [Direct rendering](https://github.com/IgorTimofeev/YOBA-ESP-IDF-direct-rendering-example)
-
-A demonstration of displaying formatted time without using OOP. Suitable for simple projects such as timers, static images, etc.
-
-# Desktop
+## Desktop
 
 Since `YOBA` is hardware-independent, I thought it would be fun to add support for running it on Windows and Linux.
-And [SFML](https://github.com/sfml/sfml) is perfect for such shit!
+And [SFML](https://github.com/sfml/sfml) is perfect for such shit! Clone the library into any directory of
+your project like `lib` or whatever:
 
-### Installation
-
-Clone the library into any directory of your project like `lib` or whatever:
-
-`git clone https://github.com/IgorTimofeev/YOBASFMLExample.git lib/YOBA`
+`git clone https://github.com/IgorTimofeev/YOBA.git lib/YOBA`
 
 Then add `YOBA` into your `main/CMakeLists.txt`. It should look like this:
 
@@ -74,19 +66,33 @@ add_subdirectory(lib/YOBA)
 target_link_libraries(${PROJECT_NAME} PRIVATE YOBA)
 ```
 
-### Examples
+# Examples
 
-<img width="240" alt="image" src="https://github.com/user-attachments/assets/dc882fd1-bc89-48b7-a6d3-7e8b2f1e1085" />
+### [Direct rendering (ESP-IDF)](https://github.com/IgorTimofeev/YOBA-ESP-IDF-direct-rendering-example)
+
+A demonstration of displaying formatted time without using OOP. Suitable for simple projects such as
+timers, static images, etc.
+
+<img width="240" alt="image" src="https://github.com/user-attachments/assets/e7c46649-bc23-43fa-9c38-e751a7b3c4d5" />
+
+---
 
 ### [Button and text](https://github.com/IgorTimofeev/YOBA-SFML-button-example)
 
 Simple push button that increases dick size
 
-<img width="240" alt="image" src="https://github.com/user-attachments/assets/71d174fa-0d44-466a-884c-694100eaffe9" />
+<img width="240" alt="image" src="https://github.com/user-attachments/assets/dc882fd1-bc89-48b7-a6d3-7e8b2f1e1085" />
+
+---
 
 ### [Advanced](https://github.com/IgorTimofeev/YOBA-SFML-full-example)
 
-Themes, resources, all available controls - every darkest desire in one project. Dark souls lvl of understanding required
+Themes, resources, all available controls - every darkest desire in one project.
+Dark souls lvl of understanding required.
+
+<img width="240" alt="image" src="https://github.com/user-attachments/assets/71d174fa-0d44-466a-884c-694100eaffe9" />
+
+---
 
 # Tselyebnov, M. D.
-<img width="1200" alt="feet" src="https://github.com/user-attachments/assets/09623ca2-fe56-4cd6-82f6-25493bbd022c"/>
+<img width="400" alt="feet" src="https://github.com/user-attachments/assets/09623ca2-fe56-4cd6-82f6-25493bbd022c"/>

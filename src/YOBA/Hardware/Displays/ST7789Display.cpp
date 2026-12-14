@@ -33,7 +33,7 @@ namespace YOBA {
 
 		_interface->writeCommand(COMMAND_SLPOUT); // Sleep out
 
-		_interface->waitAll();
+		_interface->waitForAll();
 
 		Timer::delayMs(10);
 
@@ -155,7 +155,7 @@ namespace YOBA {
 		_interface->writeCommand(COMMAND_RASET);
 		_interface->write({ data, 4 });
 
-		_interface->waitAll();
+		_interface->waitForAll();
 	}
 
 	void ST7789Display::onRotationChanged() {
@@ -204,39 +204,48 @@ namespace YOBA {
 	}
 
 	void ST7789Display::flush(const Rectangle& bounds, const std::span<const uint8_t> pixelData) {
+		uint8_t data[4];
+
+		// Column address set
+		const auto x2 = bounds.getX2();
+
+		data[0] = bounds.getX() >> 8;
+		data[1] = bounds.getX() & 0xFF;
+		data[2] = x2 >> 8;
+		data[3] = x2 & 0xFF;
+
+		_interface->writeCommand(COMMAND_CASET);
+		_interface->write({ data, 4 });
+
+		// Page address set
+		const auto y2 = bounds.getY2();
+
+		data[0] = bounds.getY() >> 8;
+		data[1] = bounds.getY() & 0xFF;
+		data[2] = y2 >> 8;
+		data[3] = y2 & 0xFF;
+
+		_interface->writeCommand(COMMAND_RASET);
+		_interface->write({ data, 4 });
+
 		_interface->writeByChunks(
 			this,
 			bounds,
 			pixelData,
-			[this](const Rectangle& chunkBounds, const std::span<const uint8_t> chunkPixelData) {
-				uint8_t data[4];
-
-				// Column address set
-				const auto x2 = chunkBounds.getX2();
-
-				data[0] = chunkBounds.getX() >> 8;
-				data[1] = chunkBounds.getX() & 0xFF;
-				data[2] = x2 >> 8;
-				data[3] = x2 & 0xFF;
-
-				_interface->writeCommand(COMMAND_CASET);
-				_interface->write({ data, 4 });
-
-				// Page address set
-				const auto y2 = chunkBounds.getY2();
-
-				data[0] = chunkBounds.getY() >> 8;
-				data[1] = chunkBounds.getY() & 0xFF;
-				data[2] = y2 >> 8;
-				data[3] = y2 & 0xFF;
-
-				_interface->writeCommand(COMMAND_RASET);
-				_interface->write({ data, 4 });
+			[](
+				const size_t chunkIndex,
+				const size_t chunkCount,
+				const Rectangle& chunkBounds,
+				const std::span<const uint8_t> chunkPixelData,
+				void* arg
+			) {
+				const auto instance = static_cast<ST7789Display*>(arg);
 
 				// RAM write
-				_interface->writeCommand(COMMAND_RAMWR);
-				_interface->write(chunkPixelData);
-			}
+				instance->_interface->writeCommand(chunkIndex > 0 ? COMMAND_RAMWRC : COMMAND_RAMWR);
+				instance->_interface->write(chunkPixelData);
+			},
+			this
 		);
 	}
 }

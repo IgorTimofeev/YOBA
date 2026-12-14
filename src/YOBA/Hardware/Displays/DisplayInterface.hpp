@@ -26,7 +26,7 @@ namespace YOBA {
 
 			virtual size_t getMaxTransferSize() const = 0;
 
-			virtual bool waitAll() = 0;
+			virtual bool waitForAll() = 0;
 			virtual bool write(const uint8_t data) = 0;
 			virtual bool write(const std::span<const uint8_t> data) = 0;
 			virtual bool writeCommand(const uint8_t command) = 0;
@@ -35,7 +35,14 @@ namespace YOBA {
 				const Display* display,
 				const Rectangle& bounds,
 				const std::span<const uint8_t> pixelData,
-				const std::function<void(const Rectangle& chunkBounds, const std::span<const uint8_t> chunkData)>& chunkWriter
+				const std::function<void(
+					const size_t chunkIndex,
+					const size_t chunkCount,
+					const Rectangle& chunkBounds,
+					const std::span<const uint8_t> chunkData,
+					void* arg
+				)>& chunkWriter,
+				void* arg
 			);
 
 		protected:

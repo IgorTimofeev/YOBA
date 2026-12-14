@@ -37,10 +37,23 @@ namespace YOBA {
 		const Display* display,
 		const Rectangle& bounds,
 		const std::span<const uint8_t> pixelData,
-		const std::function<void(const Rectangle& chunkBounds, const std::span<const uint8_t> chunkPixelData)>& chunkWriter
+		const std::function<void(
+			const size_t chunkIndex,
+			const size_t chunkCount,
+			const Rectangle& chunkBounds,
+			const std::span<const uint8_t> chunkData,
+			void* arg
+		)>& chunkWriter,
+		void* arg
 	) {
 		if (pixelData.size() <= getMaxTransferSize()) {
-			chunkWriter(bounds, pixelData);
+			chunkWriter(
+				0,
+				1,
+				bounds,
+				pixelData,
+				arg
+			);
 
 			return;
 		}
@@ -63,13 +76,16 @@ namespace YOBA {
 		int32_t chunkY = bounds.getY();
 
 		// Writing chunks [0; last - 1], since last one can be partial with its own size
-		{
-			const int32_t chunkCountExceptLast = static_cast<int32_t>(chunkCount) - 1;
+		if (chunkCount > 1) {
+			const auto chunkCountExceptLast = chunkCount - 1;
 
 			for (size_t chunkIndex = 0; chunkIndex < chunkCountExceptLast; chunkIndex++) {
 				chunkWriter(
+					chunkIndex,
+					chunkCount,
 					Rectangle(0, chunkY, bounds.getWidth(), chunkHeight),
-					{ chunkPtr, chunkSize }
+					{ chunkPtr, chunkSize },
+					arg
 				);
 
 				chunkY += chunkHeight;
@@ -84,8 +100,11 @@ namespace YOBA {
 			// ESP_LOGI("YOBA", "chunkY: %d, chunkPtr: %p, pixelDataEndPtr: %p, pizda diff: %d", chunkY, chunkPtr, pixelDataEndPtr, (pixelDataEndPtr - chunkPtr));
 
 			chunkWriter(
+				chunkCount - 1,
+				chunkCount,
 				Rectangle(0, chunkY, bounds.getWidth(), bounds.getHeight() - chunkY),
-				{ chunkPtr, static_cast<size_t>(pixelDataEndPtr - chunkPtr + 1) }
+				{ chunkPtr, static_cast<size_t>(pixelDataEndPtr - chunkPtr + 1) },
+				arg
 			);
 		}
 	}

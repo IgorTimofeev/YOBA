@@ -139,14 +139,14 @@ namespace YOBA {
 		return waitOneUnchecked();
 	}
 
-	bool SPIDevice::waitOne() {
+	bool SPIDevice::waitForOne() {
 		if (_asyncTransactionCount == 0)
 			return true;
 
 		return waitOneUnchecked();
 	}
 
-	bool SPIDevice::waitAll() {
+	bool SPIDevice::waitForAll() {
 		while (_asyncTransactionCount > 0)
 			if (!waitOneUnchecked())
 				return false;

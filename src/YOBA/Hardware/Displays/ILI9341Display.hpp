@@ -39,6 +39,7 @@ namespace YOBA {
 			constexpr static uint8_t COMMAND_CASET = 0x2A; // Column address set
 			constexpr static uint8_t COMMAND_RASET = 0x2B; // Row address set
 			constexpr static uint8_t COMMAND_RAMWR = 0x2C; // RAM write
+			constexpr static uint8_t COMMAND_RAMWRC = 0x3C; // RAM write continue
 
 			/* MY, MX, MV, ML, BGR, MH, X, X */
 			constexpr static uint8_t COMMAND_MADCTL = 0x36;
