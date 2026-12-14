@@ -25,6 +25,8 @@ namespace YOBA {
 		if (value && (!previousTarget || value->_nativeSize != _target->_nativeSize)) {
 			updateFromTargetSize();
 		}
+
+		resetClip();
 	}
 
 	void Renderer::updateFromTargetSize() {
