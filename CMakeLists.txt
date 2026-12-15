@@ -15,7 +15,6 @@ set(YOBA_SOURCES
   src/YOBA/Core/Font.cpp
   src/YOBA/Core/Margin.cpp
   src/YOBA/Core/Rectangle.cpp
-  src/YOBA/Core/Size.cpp
   src/YOBA/Core/Text.cpp
   src/YOBA/Core/UTF-8.cpp
   src/YOBA/Hardware/Displays/Display.cpp

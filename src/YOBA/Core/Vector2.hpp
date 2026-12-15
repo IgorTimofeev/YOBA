@@ -32,12 +32,20 @@ namespace YOBA {
 				_x = value;
 			}
 
+			constexpr void translateX(T value) {
+				_x += value;
+			}
+
 			constexpr T getY() const {
 				return _y;
 			}
 
 			constexpr void setY(T value) {
 				_y = value;
+			}
+
+			constexpr void translateY(T value) {
+				_y += value;
 			}
 
 			constexpr Vector2 getClockwisePerpendicular() const {

@@ -34,21 +34,55 @@ namespace YOBA {
 			//    there's no restrictions by vertical axis via child.onMeasure({ availableSize.getWidth(), Size::computed })
 			constexpr static uint16_t computed = 0xFFFF;
 
-			uint16_t getWidth() const;
-			void setWidth(uint16_t value);
+			constexpr uint16_t getWidth() const {
+				return _width;
+			}
 
-			uint16_t getHeight() const;
-			void setHeight(uint16_t value);
+			constexpr void setWidth(const uint16_t value) {
+				_width = value;
+			}
 
-			uint16_t getXCenter() const;
-			uint16_t getYCenter() const;
-			Point getCenter() const;
-			uint32_t getSquare() const;
+			constexpr uint16_t getHeight() const {
+				return _height;
+			}
 
-			Size interpolate(const Size& to, const float& position) const;
+			constexpr void setHeight(const uint16_t value) {
+				_height = value;
+			}
 
-			bool operator==(const Size& rhs) const;
-			bool operator!=(const Size& rhs) const;
+			constexpr uint16_t getXCenter() const {
+				return _width / 2;
+			}
+
+			constexpr uint16_t getYCenter() const {
+				return _height / 2;
+			}
+
+			constexpr Point getCenter() const {
+				return {
+					getXCenter(),
+					getYCenter()
+				};
+			}
+
+			constexpr uint32_t getSquare() const {
+				return _width * _height;
+			}
+
+			constexpr Size interpolate(const Size& to, const float& position) const {
+				return {
+					static_cast<uint16_t>(static_cast<int32_t>(getWidth()) + static_cast<int32_t>(position * static_cast<float>(static_cast<int32_t>(to.getWidth()) - static_cast<int32_t>(getWidth())))),
+					static_cast<uint16_t>(static_cast<int32_t>(getHeight()) + static_cast<int32_t>(position * static_cast<float>(static_cast<int32_t>(to.getHeight()) - static_cast<int32_t>(getHeight()))))
+				};
+			}
+
+			constexpr bool operator==(const Size& rhs) const {
+				return _width == rhs._width && _height == rhs._height;
+			}
+
+			constexpr bool operator!=(const Size& rhs) const {
+				return !(rhs == *this);
+			}
 
 		private:
 			uint16_t _width;
