@@ -29,7 +29,7 @@ all of which can be used separately
 
 # Installation
 
-## ESP-IDF
+### ESP-IDF
 
 Clone the library into your project's `components` directory:
 
@@ -48,7 +48,7 @@ idf_component_register(
 
 ---
 
-## Desktop
+### Desktop
 
 Since `YOBA` is hardware-independent, I thought it would be fun to add support for running it on Windows and Linux.
 And [SFML](https://github.com/sfml/sfml) is perfect for such shit! Clone the library into any directory of
@@ -91,8 +91,6 @@ Themes, resources, all available controls - every darkest desire in one project.
 Dark souls lvl of understanding required.
 
 <img width="240" alt="image" src="https://github.com/user-attachments/assets/71d174fa-0d44-466a-884c-694100eaffe9" />
-
----
 
 # Tselyebnov, M. D.
 <img width="400" alt="feet" src="https://github.com/user-attachments/assets/09623ca2-fe56-4cd6-82f6-25493bbd022c"/>
