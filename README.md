@@ -8,7 +8,7 @@ A hardcore UI framework written on modern C++ for embedded devices
 - Fully automatic layouts
 - Animations & rendering transforms
 - Event system for external peripherals like touch screens & keyboards
-- Compact image & font format with a nice [tool](https://github.com/IgorTimofeev/YOBAResourceConverter)
+- Compact image & font format with a nice [tool](https://github.com/IgorTimofeev/YOBA-resource-converter)
 to convert your dick pics into production-ready projects
 - A clear distinction between UI, renderers and rendering targets (screens, desktop windows, etc.),
 all of which can be used separately
