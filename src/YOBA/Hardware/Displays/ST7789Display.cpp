@@ -31,13 +31,14 @@ namespace YOBA {
 
 		uint8_t data[14];
 
-		_interface->writeCommand(COMMAND_SLPOUT); // Sleep out
-
+		// Sleep out
+		_interface->writeCommand(COMMAND_SLPOUT);
 		_interface->waitForAll();
 
 		Timer::delayMs(10);
 
-		_interface->writeCommand(COMMAND_NORON); // Normal display mode on
+		// Normal display mode on
+		_interface->writeCommand(COMMAND_NORON);
 
 		//------------------------------ Display and color format --------------------------------
 
@@ -103,8 +104,9 @@ namespace YOBA {
 		_interface->writeCommand(COMMAND_PWCTRL1);
 		_interface->write({ data, 2 });
 
-		// -------------------------------- Gamma --------------------------------
+		//-------------------------------- Gamma --------------------------------
 
+		// Positive gamma
 		data[0] = 0xd0;
 		data[1] = 0x00;
 		data[2] = 0x02;
@@ -122,6 +124,7 @@ namespace YOBA {
 		_interface->writeCommand(COMMAND_PVGAMCTRL);
 		_interface->write({ data, 14 });
 
+		// Negative gamma
 		data[0] = 0xd0;
 		data[1] = 0x00;
 		data[2] = 0x02;
@@ -139,21 +142,10 @@ namespace YOBA {
 		_interface->writeCommand(COMMAND_NVGAMCTRL);
 		_interface->write({ data, 14 });
 
-		_interface->writeCommand(COMMAND_INVOFF);
+		//----------------------------------------------------------------
 
-		data[0] = 0x00;
-		data[1] = 0x00;
-		data[2] = 0x00;
-		data[3] = 0xEF;
-		_interface->writeCommand(COMMAND_CASET);
-		_interface->write({ data, 4 });
-
-		data[0] = 0x00;
-		data[1] = 0x00;
-		data[2] = 0x01;
-		data[3] = 0x3F;
-		_interface->writeCommand(COMMAND_RASET);
-		_interface->write({ data, 4 });
+		// Inversion
+		setInverted(false);
 
 		_interface->waitForAll();
 	}
