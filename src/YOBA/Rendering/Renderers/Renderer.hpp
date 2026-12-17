@@ -67,7 +67,7 @@ namespace YOBA {
 			*        |
 			* @endcode
 			*/
-			virtual void strokeArc(const Point& center, uint16_t radius, float fromAngleRad, float arcMeasureRad, const Color* color);
+			virtual void strokeArc(const Point& center, uint16_t radius, float fromAngleRad, float sweepAngleRad, const Color* color);
 
 			virtual void strokeArc(const Point& center, uint16_t outerRadius, uint16_t thickness, float fromAngleRad, float arcMeasureRad, const Color* color);
 

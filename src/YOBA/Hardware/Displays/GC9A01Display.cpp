@@ -335,6 +335,16 @@ namespace YOBA {
 	}
 
 	void GC9A01Display::flush(const Rectangle& bounds, const std::span<const uint8_t> pixelData) {
+		// From GC9A01 datasheet:
+		//
+		// Data Transfer Method 1:
+		// Memory write > frame data 1 > frame data 2 > any command to stop
+		//
+		// Data Transfer Method 2:
+		// Memory write > frame data 1 > Memory write > frame data 2 > any command to stop
+		//
+		// Obviously, first one is faster, so using it
+
 		uint8_t data[4];
 
 		// Column address set
@@ -357,6 +367,9 @@ namespace YOBA {
 		data[3] = y2 & 0xFF;
 		_interface->write({ data, 4 });
 
+		// Memory write
+		_interface->writeCommand(MEM_WR);
+
 		_interface->writeByChunks(
 			this,
 			bounds,
@@ -370,8 +383,7 @@ namespace YOBA {
 			) {
 				const auto instance = static_cast<GC9A01Display*>(arg);
 
-				// RAM write
-				instance->_interface->writeCommand(chunkIndex > 0 ? MEM_WR : MEM_WR_CONT);
+				// Pixel data
 				instance->_interface->write(chunkPixelData);
 			},
 			this

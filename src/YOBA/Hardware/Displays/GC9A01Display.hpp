@@ -82,7 +82,6 @@ namespace YOBA {
 			constexpr static uint8_t COLOR_MODE__12_BIT  = 0x03;
 			constexpr static uint8_t COLOR_MODE__16_BIT  = 0x05;
 			constexpr static uint8_t COLOR_MODE__18_BIT  = 0x06;
-			constexpr static uint8_t MEM_WR_CONT         = 0x3C;
 
 			constexpr static uint8_t MADCTL_MY = 0x80;  ///< Bottom to top
 			constexpr static uint8_t MADCTL_MX = 0x40;  ///< Right to left

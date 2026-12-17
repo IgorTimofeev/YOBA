@@ -751,24 +751,38 @@ namespace YOBA {
 		}
 	}
 
-	void Renderer::strokeArc(const Point& center, const uint16_t radius, float fromAngleRad,  float arcMeasureRad, const Color* color) {
+	void Renderer::strokeArc(const Point& center, const uint16_t radius, float fromAngleRad, const float sweepAngleRad, const Color* color) {
 		// Nothing to draw
-		if (arcMeasureRad <= 0)
+		if (sweepAngleRad == 0)
 			return;
 
-		if (arcMeasureRad > Math::twoPi)
-			arcMeasureRad = Math::twoPi;
+		// Remember direction and clamp magnitude
+		const bool clockwise = sweepAngleRad < 0;
+		float absSweep = std::fabs(sweepAngleRad);
+
+		if (absSweep > Math::twoPi)
+			absSweep = Math::twoPi;
 
 		// 360 deg circle
-		if (arcMeasureRad == Math::twoPi) {
+		if (absSweep == Math::twoPi) {
 			strokeCircle(center, radius, color);
 			return;
 		}
 
 		// Normalizing angles
 		fromAngleRad = Math::normalizeAngleRad2Pi(fromAngleRad);
-		const auto toAngleRad = Math::normalizeAngleRad2Pi(fromAngleRad + arcMeasureRad);
-		const auto arcMeasureGreaterPi = arcMeasureRad > Math::pi;
+		float toAngleRad;
+
+		// For CW arcs, we should swap start/end
+		if (clockwise) {
+			toAngleRad = fromAngleRad;
+			fromAngleRad = Math::normalizeAngleRad2Pi(fromAngleRad - absSweep);
+		}
+		else {
+			toAngleRad = Math::normalizeAngleRad2Pi(fromAngleRad + absSweep);
+		}
+
+		const auto arcMeasureGreaterPi = absSweep > Math::pi;
 
 		// Computing trigonometric values only once
 		const auto cosFrom = std::cosf(fromAngleRad);
