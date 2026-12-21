@@ -29,6 +29,7 @@ namespace YOBA {
 			SelectorItem* getSelectedItem() const;
 
 			void setSelectedIndex(int32_t index);
+			void selectLast();
 
 			Layout* getItemLayout(const Layout* layout) const;
 			void setItemLayout(Layout* layout);

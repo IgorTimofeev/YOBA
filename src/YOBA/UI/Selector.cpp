@@ -79,6 +79,10 @@ namespace YOBA {
 		invalidate();
 	}
 
+	void Selector::selectLast() {
+		setSelectedIndex(getItemCount() - 1);
+	}
+
 	Layout* Selector::getItemLayout(const Layout* layout) const {
 		return _itemLayout;
 	}
