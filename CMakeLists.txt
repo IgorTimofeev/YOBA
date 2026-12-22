@@ -98,7 +98,6 @@ set(YOBA_SOURCES
   src/YOBA/UI/Dialogs/Dialog.cpp
   src/YOBA/UI/Dialogs/BottomSlidingDialog.cpp
   src/YOBA/UI/Dialogs/ColorPickerDialog.cpp
-  ../../main/Settings/Filesystem.hpp
 )
 
 #file(GLOB_RECURSE YOBA_SOURCES CONFIGURE_DEPENDS "src/*.cpp")
