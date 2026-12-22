@@ -27,22 +27,25 @@ namespace YOBA {
 		_itemLayout->insertChild(index, item);
 	}
 
-	void Selector::removeItem(SelectorItem* item) const {
-		_itemLayout->removeChild(item);
+	void Selector::removeItem(SelectorItem* item) {
+		const auto index = getIndexOfItem(item);
+
+		if (index < 0)
+			return;
+
+		removeItemAt(index);
 	}
 
-	void Selector::removeItemAt(const size_t index) const {
+	void Selector::removeItemAt(const size_t index) {
 		_itemLayout->removeChildAt(index);
 	}
 
 	void Selector::removeItems() {
 		_itemLayout->removeChildren();
-		setSelectedIndex(-1);
 	}
 
 	void Selector::removeAndDeleteItems() {
 		_itemLayout->removeAndDeleteChildren();
-		setSelectedIndex(-1);
 	}
 
 	int32_t Selector::getSelectedIndex() const {
@@ -62,14 +65,7 @@ namespace YOBA {
 
 		_selectedIndex = index;
 
-		SelectorItem* item;
-
-		for (size_t i = 0; i < getItemCount(); i++) {
-			item = getItemAt(i);
-
-			if (item)
-				item->setActive(i == _selectedIndex);
-		}
+		updateSelection();
 
 		onSelectionChanged();
 
@@ -99,6 +95,17 @@ namespace YOBA {
 		assert(layout != nullptr && "Value can not be null");
 
 		_itemLayout = layout;
+	}
+
+	void Selector::updateSelection() const {
+		SelectorItem* item;
+
+		for (size_t i = 0; i < getItemCount(); i++) {
+			item = getItemAt(i);
+
+			if (item)
+				item->setActive(i == _selectedIndex);
+		}
 	}
 
 	void Selector::setOnSelectionChanged(const std::function<void()>& onSelectionChanged) {

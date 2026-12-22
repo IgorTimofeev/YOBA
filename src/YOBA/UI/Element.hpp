@@ -118,6 +118,7 @@ namespace YOBA {
 			void setLayoutTransform(Transform* transform);
 
 		protected:
+
 			virtual void onAddedToParent(Parent* parent);
 			virtual void onRemovedFromParent(Parent* parent);
 
@@ -130,6 +131,7 @@ namespace YOBA {
 			virtual void onRender(Renderer* renderer, const Rectangle& bounds);
 			virtual void onBoundsChanged();
 
+			virtual void handleEvent(Event* event, const Rectangle& parentBounds, const bool callHandlers) = 0;
 			virtual void onPointerOverChanged();
 
 		private:
@@ -167,7 +169,5 @@ namespace YOBA {
 				int32_t& newPosition,
 				int32_t& newSize
 			);
-
-			virtual void handleEvent(Event* event, const Rectangle& parentBounds, const bool callHandlers) = 0;
 	};
 }

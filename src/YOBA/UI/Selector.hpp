@@ -19,8 +19,8 @@ namespace YOBA {
 			void addItem(SelectorItem* item) const;
 			void insertItem(const size_t index, SelectorItem* item) const;
 
-			void removeItem(SelectorItem* item) const;
-			void removeItemAt(const size_t index) const;
+			void removeItem(SelectorItem* item);
+			void removeItemAt(const size_t index);
 
 			void removeItems();
 			void removeAndDeleteItems();
@@ -33,6 +33,8 @@ namespace YOBA {
 
 			Layout* getItemLayout(const Layout* layout) const;
 			void setItemLayout(Layout* layout);
+
+			void updateSelection() const;
 
 			void setOnSelectionChanged(const std::function<void()>& onSelectionChanged);
 
