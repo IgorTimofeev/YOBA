@@ -19,32 +19,44 @@ namespace YOBA {
 		return _itemLayout->getIndexOfChild(item);
 	}
 
-	void Selector::addItem(SelectorItem* item) const {
+	void Selector::addItem(SelectorItem* item, const bool updateItemsState) const {
 		*_itemLayout += item;
+
+		if (updateItemsState)
+			this->updateItemsState();
 	}
 
-	void Selector::insertItem(const size_t index, SelectorItem* item) const {
+	void Selector::insertItem(const size_t index, SelectorItem* item, const bool updateItemsState) const {
 		_itemLayout->insertChild(index, item);
+
+		if (updateItemsState)
+			this->updateItemsState();
 	}
 
-	void Selector::removeItem(SelectorItem* item) {
+	void Selector::removeItem(SelectorItem* item, const bool updateItemsState) const {
 		const auto index = getIndexOfItem(item);
 
 		if (index < 0)
 			return;
 
 		removeItemAt(index);
+
+		if (updateItemsState)
+			this->updateItemsState();
 	}
 
-	void Selector::removeItemAt(const size_t index) {
+	void Selector::removeItemAt(const size_t index, const bool updateItemsState) const {
 		_itemLayout->removeChildAt(index);
+
+		if (updateItemsState)
+			this->updateItemsState();
 	}
 
-	void Selector::removeItems() {
+	void Selector::removeItems() const {
 		_itemLayout->removeChildren();
 	}
 
-	void Selector::removeAndDeleteItems() {
+	void Selector::removeAndDeleteItems() const {
 		_itemLayout->removeAndDeleteChildren();
 	}
 
@@ -65,7 +77,7 @@ namespace YOBA {
 
 		_selectedIndex = index;
 
-		updateSelection();
+		updateItemsState();
 
 		onSelectionChanged();
 
@@ -97,7 +109,7 @@ namespace YOBA {
 		_itemLayout = layout;
 	}
 
-	void Selector::updateSelection() const {
+	void Selector::updateItemsState() const {
 		SelectorItem* item;
 
 		for (size_t i = 0; i < getItemCount(); i++) {

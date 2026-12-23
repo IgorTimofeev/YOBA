@@ -16,14 +16,14 @@ namespace YOBA {
 			SelectorItem* getItemAt(size_t index) const;
 			int32_t getIndexOfItem(SelectorItem* item) const;
 
-			void addItem(SelectorItem* item) const;
-			void insertItem(const size_t index, SelectorItem* item) const;
+			void addItem(SelectorItem* item, bool updateItemsState = true) const;
+			void insertItem(const size_t index, SelectorItem* item, bool updateItemsState = true) const;
 
-			void removeItem(SelectorItem* item);
-			void removeItemAt(const size_t index);
+			void removeItem(SelectorItem* item, bool updateItemsState = true) const;
+			void removeItemAt(const size_t index, bool updateItemsState = true) const;
 
-			void removeItems();
-			void removeAndDeleteItems();
+			void removeItems() const;
+			void removeAndDeleteItems() const;
 
 			int32_t getSelectedIndex() const;
 			SelectorItem* getSelectedItem() const;
@@ -31,10 +31,10 @@ namespace YOBA {
 			void setSelectedIndex(int32_t index);
 			void selectLast();
 
+			void updateItemsState() const;
+
 			Layout* getItemLayout(const Layout* layout) const;
 			void setItemLayout(Layout* layout);
-
-			void updateSelection() const;
 
 			void setOnSelectionChanged(const std::function<void()>& onSelectionChanged);
 
