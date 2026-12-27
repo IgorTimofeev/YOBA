@@ -20,12 +20,12 @@ all of which can be used separately
 
 # Showcase
 
-<img width="320" src="https://github.com/user-attachments/assets/00eda8cc-0ebe-4b26-ac73-c90a9fe2989c" alt=".!."/>
-<img width="320" src="https://github.com/user-attachments/assets/2a639a4d-81ce-419f-bcd4-6178148a0e56" alt=".!."/>
-<img width="320" src="https://github.com/user-attachments/assets/e161327c-f554-4642-8cea-95da666df3de" alt=".!."/>
-<img width="320" src="https://github.com/user-attachments/assets/22ea362e-30ea-4723-b947-de339feda69b" alt=".!."/>
-<img width="320" src="https://github.com/user-attachments/assets/a2beb03b-93e6-48dc-a905-115080c33ca3" alt=".!."/>
-<img width="320" src="https://github.com/user-attachments/assets/4e3ad9d8-3cfc-4a57-b173-308d9a6c4a02" alt=".!."/>
+<img width="320" src="https://github.com/user-attachments/assets/00eda8cc-0ebe-4b26-ac73-c90a9fe2989c" alt="feet"/>
+<img width="320" src="https://github.com/user-attachments/assets/2a639a4d-81ce-419f-bcd4-6178148a0e56" alt="feet"/>
+<img width="320" src="https://github.com/user-attachments/assets/e161327c-f554-4642-8cea-95da666df3de" alt="feet"/>
+<img width="320" src="https://github.com/user-attachments/assets/22ea362e-30ea-4723-b947-de339feda69b" alt="feet"/>
+<img width="320" src="https://github.com/user-attachments/assets/b5fa07d5-f644-4fcf-a008-9689af77fa9b" alt="feet"/>
+<img width="320" src="https://github.com/user-attachments/assets/4e3ad9d8-3cfc-4a57-b173-308d9a6c4a02" alt="feet"/>
 
 # Installation
 
