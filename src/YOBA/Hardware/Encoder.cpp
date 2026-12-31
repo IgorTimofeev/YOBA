@@ -65,6 +65,10 @@ namespace YOBA {
 		_minimumDelta = value;
 	}
 
+	uint16_t Encoder::getDelta() const {
+		return _delta.load(std::memory_order_acquire);
+	}
+
 	void Encoder::ABInterruptHandler(void* arg) {
 		static_cast<Encoder*>(arg)->onInterrupt();
 	}
@@ -72,7 +76,7 @@ namespace YOBA {
 	void Encoder::onInterrupt() {
 		const auto AB = readAB();
 
-		switch (_oldAB | AB << 2) {
+		switch (_oldAB | (AB << 2)) {
 			// Clockwise
 			case 0b0010:
 			case 0b0100:

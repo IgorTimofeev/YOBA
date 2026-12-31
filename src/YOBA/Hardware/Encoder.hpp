@@ -77,8 +77,8 @@ namespace YOBA {
 			void tick() override;
 
 			uint16_t getMinimumDelta() const;
-
 			void setMinimumDelta(uint16_t value);
+			uint16_t getDelta() const;
 
 		private:
 			uint8_t _aPin;
