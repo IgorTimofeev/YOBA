@@ -37,7 +37,7 @@ namespace YOBA {
 		_sprite.setTexture(_renderTexture.getTexture(), true);
 	}
 
-	void SFMLRenderingTarget::onDefaultSizeChanged() {
+	void SFMLRenderingTarget::onNativeSizeChanged() {
 		updateTextureSize();
 	}
 

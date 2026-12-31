@@ -29,7 +29,7 @@ namespace YOBA {
 			void flush(const Rectangle& bounds, const std::span<const uint8_t> frameBuffer) override;
 
 		protected:
-			void onDefaultSizeChanged() override;
+			void onNativeSizeChanged() override;
 			void onRotationChanged() override;
 
 		private:
