@@ -7,6 +7,7 @@
 #include <functional>
 #include <cstdint>
 #include <cmath>
+#include <atomic>
 
 #include <YOBA/Hardware/HID.hpp>
 #include <YOBA/Core/Events/Event.hpp>
@@ -82,13 +83,15 @@ namespace YOBA {
 		private:
 			uint8_t _aPin;
 			uint8_t _bPin;
-			uint8_t _oldAB = 0;
 			uint64_t _oldValueTime = 0;
-			int16_t _value = 0;
 			uint16_t _minimumDelta = 0;
 
+			volatile uint8_t _oldAB = 0;
+			std::atomic<int16_t> _delta { 0 };
+
 			static IRAM_ATTR void ABInterruptHandler(void* arg);
-			IRAM_ATTR void readAB();
+			IRAM_ATTR void onInterrupt();
+			IRAM_ATTR uint8_t readAB() const;
 	};
 
 	// -------------------------------- Push down event --------------------------------
