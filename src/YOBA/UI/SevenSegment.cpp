@@ -28,7 +28,7 @@ namespace YOBA {
 	void SevenSegment::setValue(const int32_t value) {
 		_value = value;
 
-		invalidateRender();
+		invalidateRendering();
 	}
 
 	uint8_t SevenSegment::getDigitCount() const {

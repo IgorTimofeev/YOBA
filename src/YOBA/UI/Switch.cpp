@@ -9,7 +9,7 @@ namespace YOBA {
 		_animation.setOnTick([this] {
 			_handlePosition = _handlePositionFrom + ((this->isActive() ? 1.0f : 0.0f) - _handlePositionFrom) * _animation.getProgress();
 
-			invalidateRender();
+			invalidateRendering();
 		});
 
 		setActive(isActive);
@@ -26,7 +26,7 @@ namespace YOBA {
 	void Switch::setTrackColor(const Color* value) {
 		_trackColor = value;
 
-		invalidateRender();
+		invalidateRendering();
 	}
 
 	const Color* Switch::getActiveColor() const {
@@ -36,7 +36,7 @@ namespace YOBA {
 	void Switch::setActiveColor(const Color* value) {
 		_activeColor = value;
 
-		invalidateRender();
+		invalidateRendering();
 	}
 
 	const Color* Switch::getHandleColor() const {
@@ -46,7 +46,7 @@ namespace YOBA {
 	void Switch::setHandleColor(const Color* value) {
 		_handleColor = value;
 
-		invalidateRender();
+		invalidateRendering();
 	}
 
 	uint32_t Switch::getAnimationDuration() const {

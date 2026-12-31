@@ -16,7 +16,7 @@ namespace YOBA {
 		_image = value;
 		setSize(_image->getSize());
 
-		invalidateRender();
+		invalidateRendering();
 	}
 
 	Size ImageView::onMeasure(const Size& availableSize) {

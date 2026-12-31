@@ -62,7 +62,7 @@ namespace YOBA {
 		// xRad - deltaS
 		_fromAngleRad = _fromAngleRad + static_cast<float>(Timer::getTimeUs() - _tickTime) * _rotationSpeedRadPerSecond / 1'000'000.f;
 
-		invalidateRender();
+		invalidateRendering();
 
 		_tickTime = Timer::getTimeUs();
 	}

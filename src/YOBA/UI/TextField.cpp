@@ -18,7 +18,7 @@ namespace YOBA {
 			else {
 				if (Timer::getTimeUs() >= _cursorBlinkTime) {
 					setCursorBlinkStateAndTime(!_cursorBlinkState);
-					invalidateRender();
+					invalidateRendering();
 				}
 			}
 		}
@@ -389,7 +389,7 @@ namespace YOBA {
 		if (isFocused())
 			setCursorBlinkStateAndTime(true);
 
-		invalidateRender();
+		invalidateRendering();
 	}
 
 	uint32_t TextField::getCursorBlinkInterval() const {
@@ -439,7 +439,7 @@ namespace YOBA {
 	void TextField::setCursorSize(const Size& cursorSize) {
 		_cursorSize = cursorSize;
 
-		invalidateRender();
+		invalidateRendering();
 	}
 
 	void TextField::setCursorToStart() {
@@ -454,7 +454,7 @@ namespace YOBA {
 		Control::onFocusChanged();
 
 		setCursorBlinkStateAndTime(isFocused());
-		invalidateRender();
+		invalidateRendering();
 
 		if (isFocused()) {
 			if (_onInputStateChanged) {
@@ -475,7 +475,7 @@ namespace YOBA {
 	void TextField::setTextMargin(const uint16_t& textMargin) {
 		_textMargin = textMargin;
 
-		invalidateRender();
+		invalidateRendering();
 	}
 
 	void TextField::onInput(Key key, std::optional<std::string_view> text) {

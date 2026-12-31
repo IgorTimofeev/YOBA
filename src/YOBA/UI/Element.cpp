@@ -459,11 +459,11 @@ namespace YOBA {
 		return _horizontalAlignment;
 	}
 
-	void Element::invalidateRender() {
+	void Element::invalidateRendering() {
 		const auto application = Application::getCurrent();
 
 		if (application)
-			application->invalidateRender();
+			application->invalidateRendering();
 	}
 
 	void Element::invalidateLayout() {

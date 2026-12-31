@@ -12,13 +12,13 @@ namespace YOBA {
 	void Slider::setHandleColor(const Color* value) {
 		_handleColor = value;
 
-		Element::invalidateRender();
+		Element::invalidateRendering();
 	}
 
 	void Slider::setTrackSize(const uint8_t value) {
 		_trackSize = value;
 
-		invalidateRender();
+		invalidateRendering();
 	}
 
 	uint8_t Slider::getTrackCornerRadius() const {
@@ -28,7 +28,7 @@ namespace YOBA {
 	void Slider::setTrackCornerRadius(const uint8_t value) {
 		_trackCornerRadius = value;
 
-		invalidateRender();
+		invalidateRendering();
 	}
 
 	const Size& Slider::getHandleSize() const {
@@ -38,7 +38,7 @@ namespace YOBA {
 	void Slider::setHandleSize(const Size& value) {
 		_handleSize = value;
 
-		invalidateRender();
+		invalidateRendering();
 	}
 
 	uint8_t Slider::getHandleCornerRadius() const {
@@ -48,7 +48,7 @@ namespace YOBA {
 	void Slider::setHandleCornerRadius(const uint8_t value) {
 		_handleCornerRadius = value;
 
-		invalidateRender();
+		invalidateRendering();
 	}
 
 	float Slider::getMinimumValue() const {

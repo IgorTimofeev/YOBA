@@ -16,7 +16,7 @@ namespace YOBA {
 	void HSBColorPaletteSelector::setHandleColor(const Color* value) {
 		_handleColor = value;
 
-		invalidateRender();
+		invalidateRendering();
 	}
 
 	const std::function<void()>& HSBColorPaletteSelector::getOnValueSelected() const {

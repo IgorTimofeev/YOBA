@@ -40,7 +40,7 @@ namespace YOBA {
 			void render(Renderer* renderer, const Rectangle& bounds);
 
 			bool isPointerOver() const;
-			virtual void invalidateRender();
+			virtual void invalidateRendering();
 			virtual void invalidateLayout();
 			virtual void invalidate();
 

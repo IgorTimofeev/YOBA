@@ -19,13 +19,13 @@ namespace YOBA {
 		_layoutInvalidated = true;
 	}
 
-	void Application::invalidateRender() {
-		_renderInvalidated = true;
+	void Application::invalidateRendering() {
+		_renderingInvalidated = true;
 	}
 
 	void Application::invalidate() {
 		invalidateLayout();
-		invalidateRender();
+		invalidateRendering();
 	}
 
 	void Application::addAnimation(Animation* animation) {
@@ -52,7 +52,7 @@ namespace YOBA {
 		for (const auto hid : _HIDs)
 			hid->tick();
 
-		// Handling onTick() of children
+		// Handling onTick() for visual children
 		onTick();
 
 		// Invoking functions that were scheduled to be invoked later
@@ -64,7 +64,7 @@ namespace YOBA {
 			_functionsToInvokeLater.clear();
 		}
 
-		// Handling animations
+		// Updating animations
 		if (!_animations.empty()) {
 			Animation* animation;
 
@@ -99,17 +99,27 @@ namespace YOBA {
 		_layoutInvalidated = false;
 	}
 
-	void Application::render() {
-		if (!_renderInvalidated)
+	void Application::renderLayout() {
+		if (!_renderingInvalidated)
 			return;
 
 		// Rendering children
 		Layout::render(_renderer, getLayoutBounds());
 
-		// Flushing screen buffer
-		_renderer->flush();
+		_renderingInvalidated = false;
+	}
 
-		_renderInvalidated = false;
+	void Application::render() {
+		updateLayout();
+
+		const auto renderingWasInvalidated = _renderingInvalidated;
+
+		// Rendering children
+		renderLayout();
+
+		// If something was rendered, flushing buffered changes of assigned rendering target
+		if (renderingWasInvalidated)
+			_renderer->flush();
 	}
 
 	void Application::pushEvent(Event* event) {
@@ -142,12 +152,12 @@ namespace YOBA {
 		return _layoutInvalidated;
 	}
 
-	bool Application::isRenderInvalidated() const {
-		return _renderInvalidated;
+	bool Application::isRenderingInvalidated() const {
+		return _renderingInvalidated;
 	}
 
 	bool Application::isInvalidated() const {
-		return _layoutInvalidated || _renderInvalidated;
+		return _layoutInvalidated || _renderingInvalidated;
 	}
 
 	Element* Application::getFocusedElement() const {
