@@ -101,7 +101,7 @@ namespace YOBA {
 	}
 
 	uint8_t Encoder::readAB() const {
-		return GPIO::read(_aPin) << 1 | GPIO::read(_bPin);
+		return (GPIO::read(_aPin) << 1) | GPIO::read(_bPin);
 	}
 
 	// -------------------------------- Push down event --------------------------------
